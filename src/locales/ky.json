@@ -53,7 +53,13 @@
     "layers": "Катамалар",
     "locate": "Менин жерим",
     "region": "Кыргызстан",
-    "subtitle": "OpenStreetMap интеграциясы кечириңиз"
+    "subtitle": "OpenStreetMap интеграциясы кечириңиз",
+    "searchLabel": "Орду издөө",
+    "searchPlaceholder": "Орун, адрес, тоқтотуу издеңиз",
+    "searchHint": "Эң кеминчи 2 символ киргизиңиз",
+    "layersLabel": "Карта стили",
+    "layerMap": "Карта",
+    "layerVoyager": "Voyager"
   },
   "routes": {
     "title": "Маршруттар",
@@ -89,7 +95,8 @@
     "emptySub": "Өнүгүнү worries, ордун сактаңыз, кийинки жерден тез таба аласыз",
     "delete": "Очуруу",
     "save": "Сеилге сакта",
-    "remove": "Сеилден алып сал"
+    "remove": "Сеилден алып сал",
+    "openOnMap": "Картада ачуу"
   },
   "profile": {
     "title": "Профиль",
@@ -105,7 +112,9 @@
     "dataSources": "Маалымат булактары",
     "osm": "OpenStreetMap",
     "photon": "Photon геокодер",
-    "brouter": "Жол чыгаруу"
+    "brouter": "Жол чыгаруу",
+    "favorites": "Сакталган жерлер",
+    "recentRoutes": "Жакын жолдор"
   },
   "transit": {
     "title": "Көпкөлөк өткүзмөсү",

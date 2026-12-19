@@ -1,3 +1,4 @@
+import { Moon, Sun } from 'lucide-react';
 import { useTranslation } from '@/locales';
 import type { Theme } from '@/types';
 
@@ -30,7 +31,14 @@ export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
     <button type="button" className="settings-row" onClick={onToggle}>
       <span className="settings-title">{t('profile.theme')}</span>
       <span className="settings-value">
-        {theme === 'dark' ? t('profile.themeDark') : t('profile.themeLight')}
+        <span className={`theme-pill ${theme === 'dark' ? 'dark' : ''}`}>
+          {theme === 'dark' ? (
+            <Moon className="theme-icon" aria-hidden="true" />
+          ) : (
+            <Sun className="theme-icon" aria-hidden="true" />
+          )}
+          {theme === 'dark' ? t('profile.themeDark') : t('profile.themeLight')}
+        </span>
       </span>
     </button>
   );

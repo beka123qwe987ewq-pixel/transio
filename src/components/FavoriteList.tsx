@@ -1,4 +1,4 @@
-import { MapPin } from 'lucide-react';
+import { MapPin, Navigation, Star, Trash2 } from 'lucide-react';
 import type { Favorite } from '@/types';
 import { useTranslation } from '@/locales';
 
@@ -12,24 +12,36 @@ export function FavoriteItem({ item, onDelete, onPress }: FavoriteItemProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="favorite-item" onClick={onPress}>
-      <div className="favorite-info">
-        <MapPin className="favorite-icon" />
-        <div className="favorite-text">
-          <span className="favorite-name">{item.name}</span>
-          {item.address && <span className="favorite-address">{item.address}</span>}
-        </div>
-      </div>
+    <div className="favorite-item">
+      <button type="button" className="favorite-main" onClick={onPress}>
+        <span className="favorite-info">
+          <MapPin className="favorite-icon" />
+          <span className="favorite-text">
+            <span className="favorite-name">{item.name}</span>
+            {item.address && <span className="favorite-address">{item.address}</span>}
+          </span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        className="favorite-open"
+        onClick={onPress}
+        aria-label={t('favorites.openOnMap')}
+      >
+        <Navigation aria-hidden="true" />
+      </button>
+
       <button
         type="button"
         className="favorite-delete"
-        onClick={(e) => {
-          e.stopPropagation();
+        onClick={(event) => {
+          event.stopPropagation();
           onDelete();
         }}
         aria-label={t('favorites.delete')}
       >
-        {t('favorites.delete')}
+        <Trash2 aria-hidden="true" />
       </button>
     </div>
   );
@@ -47,6 +59,7 @@ export function FavoriteList({ items, onDelete, onPress }: FavoriteListProps) {
   if (items.length === 0) {
     return (
       <div className="empty-state">
+        <Star className="empty-icon" aria-hidden="true" />
         <span className="empty-title">{t('favorites.empty')}</span>
         <span className="empty-sub">{t('favorites.emptySub')}</span>
       </div>

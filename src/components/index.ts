@@ -3,6 +3,7 @@ export { PlaceSearchField } from './PlaceSearchField';
 export { RoutePlanner } from './RoutePlanner';
 export { TransitCard } from './TransitCard';
 export { MapView } from './MapView';
+export { MapSearchOverlay } from './MapSearchOverlay';
 export { FavoriteList } from './FavoriteList';
 export { SettingsRow, ThemeToggle, LanguageSelect } from './SettingsRow';
 export {

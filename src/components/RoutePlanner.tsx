@@ -76,7 +76,10 @@ export function RoutePlanner({ controller, online, onOpenMap }: RoutePlannerProp
   };
 
   return (
-    <div className="card route-planner">
+    <div
+      className={`card route-planner ${route ? 'route-planner--active' : ''}`}
+      aria-busy={building}
+    >
       <div className="route-planner-header">
         <span className="section-title">
           {route ? t('routes.routeTitle') : t('routes.buildTitle')}

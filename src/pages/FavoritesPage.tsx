@@ -20,6 +20,9 @@ export function FavoritesPage() {
         <div className="header-text">
           <h1 className="title">{t('favorites.title')}</h1>
         </div>
+        <div className="header-actions">
+          <span className="badge">{favorites.length}</span>
+        </div>
       </div>
 
       <FavoriteList

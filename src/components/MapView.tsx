@@ -10,12 +10,19 @@ interface MapViewProps {
   userLocation: Coordinates | null;
   focusPlace: Place | null;
   dark: boolean;
+  style?: 'standard' | 'voyager';
 }
 
 const TILE_LAYERS = {
   light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
   dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+  voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
 };
+
+function tileUrl(dark: boolean, style: 'standard' | 'voyager'): string {
+  if (dark) return TILE_LAYERS.dark;
+  return style === 'voyager' ? TILE_LAYERS.voyager : TILE_LAYERS.light;
+}
 
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; ' +
@@ -44,11 +51,13 @@ export function MapView({
   userLocation,
   focusPlace,
   dark,
+  style = 'standard',
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileRef = useRef<L.TileLayer | null>(null);
   const overlayRef = useRef<L.LayerGroup | null>(null);
+  const initialStyleRef = useRef(style);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -61,7 +70,7 @@ export function MapView({
       attributionControl: true,
     });
 
-    tileRef.current = L.tileLayer(TILE_LAYERS.light, {
+    tileRef.current = L.tileLayer(tileUrl(false, initialStyleRef.current), {
       subdomains: 'abcd',
       maxZoom: 20,
       attribution: ATTRIBUTION,
@@ -95,12 +104,12 @@ export function MapView({
     if (!map || !tileRef.current) return;
 
     tileRef.current.remove();
-    tileRef.current = L.tileLayer(dark ? TILE_LAYERS.dark : TILE_LAYERS.light, {
+    tileRef.current = L.tileLayer(tileUrl(dark, style), {
       subdomains: 'abcd',
       maxZoom: 20,
       attribution: ATTRIBUTION,
     }).addTo(map);
-  }, [dark]);
+  }, [dark, style]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -108,6 +117,8 @@ export function MapView({
     if (!map || !overlay) return;
 
     overlay.clearLayers();
+
+    const routeColor = dark ? '#7fe3ff' : '#36bffa';
 
     if (route && route.coordinates.length > 1) {
       const latlngs = route.coordinates.map(
@@ -120,7 +131,7 @@ export function MapView({
         opacity: 0.28,
       }).addTo(overlay);
       L.polyline(latlngs, {
-        color: '#2563eb',
+        color: routeColor,
         weight: 6,
         opacity: 0.95,
         lineCap: 'round',
@@ -154,9 +165,9 @@ export function MapView({
     if (userLocation) {
       L.circle([userLocation.latitude, userLocation.longitude], {
         radius: userLocation.accuracy ?? 50,
-        color: '#2563eb',
+        color: routeColor,
         weight: 1,
-        fillColor: '#2563eb',
+        fillColor: routeColor,
         fillOpacity: 0.14,
       }).addTo(overlay);
 
@@ -194,7 +205,7 @@ export function MapView({
         { duration: 0.8 }
       );
     }
-  }, [route, userLocation, focusPlace]);
+  }, [route, userLocation, focusPlace, dark]);
 
   return (
     <div className="map-view">

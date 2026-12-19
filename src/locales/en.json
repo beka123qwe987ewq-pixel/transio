@@ -53,7 +53,13 @@
     "layers": "Layers",
     "locate": "My location",
     "region": "Kyrgyzstan",
-    "subtitle": "OpenStreetMap integration will be added here"
+    "subtitle": "OpenStreetMap integration will be added here",
+    "searchLabel": "Search places",
+    "searchPlaceholder": "Search places, addresses, stops",
+    "searchHint": "Enter at least 2 characters",
+    "layersLabel": "Map style",
+    "layerMap": "Map",
+    "layerVoyager": "Voyager"
   },
   "routes": {
     "title": "Routes",
@@ -89,7 +95,8 @@
     "emptySub": "Save your favorite places to find them quickly later",
     "delete": "Delete",
     "save": "Save to favorites",
-    "remove": "Remove from favorites"
+    "remove": "Remove from favorites",
+    "openOnMap": "Open on map"
   },
   "profile": {
     "title": "Profile",
@@ -105,7 +112,9 @@
     "dataSources": "Data sources",
     "osm": "OpenStreetMap",
     "photon": "Photon geocoder",
-    "brouter": "Routing"
+    "brouter": "Routing",
+    "favorites": "Saved places",
+    "recentRoutes": "Recent routes"
   },
   "transit": {
     "title": "Public transport",

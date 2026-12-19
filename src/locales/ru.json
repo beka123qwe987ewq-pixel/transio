@@ -53,7 +53,13 @@
     "layers": "Слои",
     "locate": "Моё местоположение",
     "region": "Кыргызстан",
-    "subtitle": "Интеграция OpenStreetMap будет добавлена здесь"
+    "subtitle": "Интеграция OpenStreetMap будет добавлена здесь",
+    "searchLabel": "Поиск мест",
+    "searchPlaceholder": "Поиск мест, адресов, остановок",
+    "searchHint": "Введите минимум 2 символа",
+    "layersLabel": "Стиль карты",
+    "layerMap": "Карта",
+    "layerVoyager": "Voyager"
   },
   "routes": {
     "title": "Маршруты",
@@ -89,7 +95,8 @@
     "emptySub": "Сохраняйте любимые места, чтобы быстро найти их позже",
     "delete": "Удалить",
     "save": "Сохранить в избранное",
-    "remove": "Удалить из избранного"
+    "remove": "Удалить из избранного",
+    "openOnMap": "Открыть на карте"
   },
   "profile": {
     "title": "Профиль",
@@ -105,7 +112,9 @@
     "dataSources": "Источники данных",
     "osm": "OpenStreetMap",
     "photon": "Геокодер Photon",
-    "brouter": "Построение маршрутов"
+    "brouter": "Построение маршрутов",
+    "favorites": "Сохранённые места",
+    "recentRoutes": "Недавние маршруты"
   },
   "transit": {
     "title": "Общественный транспорт",
