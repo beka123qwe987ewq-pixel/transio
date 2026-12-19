@@ -1,4 +1,5 @@
 import { useTranslation } from '@/locales';
+import type { Theme } from '@/types';
 
 interface SettingsRowProps {
   titleKey: string;
@@ -18,16 +19,19 @@ export function SettingsRow({ titleKey, valueKey, onPress }: SettingsRowProps) {
 }
 
 interface ThemeToggleProps {
+  theme: Theme;
   onToggle: () => void;
 }
 
-export function ThemeToggle({ onToggle }: ThemeToggleProps) {
+export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
   const { t } = useTranslation();
 
   return (
     <button type="button" className="settings-row" onClick={onToggle}>
       <span className="settings-title">{t('profile.theme')}</span>
-      <span className="settings-value">{t('profile.themeLight')}</span>
+      <span className="settings-value">
+        {theme === 'dark' ? t('profile.themeDark') : t('profile.themeLight')}
+      </span>
     </button>
   );
 }
@@ -47,11 +51,12 @@ export function LanguageSelect({ language, onChange, options }: LanguageSelectPr
       <select
         className="language-select-input"
         value={language}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={t('profile.language')}
       >
-        {options.map((opt) => (
-          <option key={opt.code} value={opt.code}>
-            {opt.label}
+        {options.map((option) => (
+          <option key={option.code} value={option.code}>
+            {option.label}
           </option>
         ))}
       </select>

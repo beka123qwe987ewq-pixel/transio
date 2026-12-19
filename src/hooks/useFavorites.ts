@@ -19,6 +19,19 @@ export function useFavorites() {
     return true;
   }, []);
 
+  const toggleFavorite = useCallback((favorite: Favorite): boolean => {
+    if (storageService.hasFavorite(favorite.id)) {
+      storageService.removeFavorite(favorite.id);
+      setFavorites((prev) => prev.filter((item) => item.id !== favorite.id));
+      return false;
+    }
+    storageService.saveFavorite(favorite);
+    setFavorites((prev) =>
+      prev.some((item) => item.id === favorite.id) ? prev : [...prev, favorite]
+    );
+    return true;
+  }, []);
+
   const isFavorite = useCallback(
     (id: string) => favorites.some((f) => f.id === id),
     [favorites]
@@ -32,6 +45,7 @@ export function useFavorites() {
     favorites,
     addFavorite,
     removeFavorite,
+    toggleFavorite,
     isFavorite,
     refresh,
   };

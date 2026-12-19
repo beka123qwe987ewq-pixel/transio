@@ -15,7 +15,27 @@
     "cancel": "Cancel",
     "ok": "OK",
     "close": "Close",
-    "locate": "My location"
+    "locate": "My location",
+    "building": "Building…",
+    "noResults": "No results",
+    "offline": "Offline",
+    "reset": "Reset",
+    "retry": "Retry",
+    "searching": "Searching…"
+  },
+  "errors": {
+    "geocoding": "Could not find that place. Check your connection and try again.",
+    "invalidQuery": "Enter a more specific search.",
+    "network": "Network error. Check your connection.",
+    "notFound": "Nothing found for that search.",
+    "offline": "You are offline. Connect to the internet to continue.",
+    "rateLimit": "Too many requests. Wait a moment and try again.",
+    "routing": "Could not build this route.",
+    "server": "The routing server is unavailable. Try again later.",
+    "timeout": "The request timed out. Try again.",
+    "permission-denied": "Location permission was denied. Enable location access to use this feature.",
+    "position-unavailable": "Your location is currently unavailable.",
+    "unknown": "Something went wrong with your location."
   },
   "home": {
     "welcome": "Welcome",
@@ -32,13 +52,34 @@
     "title": "Map",
     "layers": "Layers",
     "locate": "My location",
+    "region": "Kyrgyzstan",
     "subtitle": "OpenStreetMap integration will be added here"
   },
   "routes": {
     "title": "Routes",
+    "subtitle": "Plan a road route and review recent trips",
     "origin": "Origin",
     "destination": "Destination",
     "build": "Build route",
+    "buildTitle": "Build a route",
+    "routeTitle": "Route",
+    "modeLabel": "Travel mode",
+    "modeCar": "Car",
+    "modeWalk": "Walking",
+    "swap": "Swap origin and destination",
+    "samePoint": "Origin and destination are the same place.",
+    "selectBothHint": "Select both an origin and a destination.",
+    "noRoute": "No route found between these places.",
+    "invalidRoute": "This route is not valid. Check the selected places.",
+    "clearRoute": "Clear route",
+    "openOnMap": "Open on map",
+    "estimated": "Estimated",
+    "currentLocation": "Current location",
+    "recentTitle": "Recent routes",
+    "recentEmpty": "No recent routes",
+    "recentEmptySub": "Build a route to see it here",
+    "clearHistory": "Clear history",
+    "removeRecent": "Remove route from history",
     "originPlaceholder": "From",
     "destinationPlaceholder": "To"
   },
@@ -46,7 +87,9 @@
     "title": "Favorites",
     "empty": "No saved places yet",
     "emptySub": "Save your favorite places to find them quickly later",
-    "delete": "Delete"
+    "delete": "Delete",
+    "save": "Save to favorites",
+    "remove": "Remove from favorites"
   },
   "profile": {
     "title": "Profile",
@@ -58,6 +101,28 @@
     "themeSystem": "System",
     "about": "About app",
     "version": "App version",
-    "appVersion": "1.0.0"
+    "appVersion": "1.0.0",
+    "dataSources": "Data sources",
+    "osm": "OpenStreetMap",
+    "photon": "Photon geocoder",
+    "brouter": "Routing"
+  },
+  "transit": {
+    "title": "Public transport",
+    "loading": "Loading…",
+    "available": "Available",
+    "empty": "No data",
+    "error": "Unavailable",
+    "availableHint": "Live public-transport data is not included in this build.",
+    "emptyHint": "Transit data will appear here when the dataset is loaded.",
+    "errorHint": "Could not load the transit dataset. Check your connection and retry.",
+    "routes": "routes",
+    "stops": "stops",
+    "trips": "trips",
+    "modeBus": "Bus",
+    "modeMinibus": "Minibus",
+    "modeTrolleybus": "Trolleybus",
+    "modeTram": "Tram",
+    "modeRail": "Rail"
   }
 }

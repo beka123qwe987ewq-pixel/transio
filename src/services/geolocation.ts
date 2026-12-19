@@ -7,6 +7,22 @@ const GEOLOCATION_OPTIONS: PositionOptions = {
   maximumAge: 60000,
 };
 
+export type GeolocationErrorCode =
+  | 'permission-denied'
+  | 'timeout'
+  | 'position-unavailable'
+  | 'unknown';
+
+export class GeolocationError extends Error {
+  readonly code: GeolocationErrorCode;
+
+  constructor(code: GeolocationErrorCode, message?: string) {
+    super(message ?? `Geolocation error: ${code}`);
+    this.name = 'GeolocationError';
+    this.code = code;
+  }
+}
+
 export interface GeolocationService {
   requestPermission(): Promise<LocationPermission>;
   getCurrentPosition(): Promise<Coordinates>;
@@ -85,10 +101,23 @@ class GeolocationServiceImpl implements GeolocationService {
     };
   }
 
-  private mapError(err: unknown): Error {
-    return err instanceof Error
-      ? new Error(err.message)
-      : new Error('Unknown geolocation error');
+  private mapError(err: unknown): GeolocationError {
+    if (err instanceof GeolocationError) return err;
+
+    const message = err instanceof Error ? err.message : '';
+    const code = (err as { code?: number }).code;
+
+    if (code === 1 || /permission/i.test(message)) {
+      return new GeolocationError('permission-denied', message);
+    }
+    if (code === 3 || /timeout/i.test(message)) {
+      return new GeolocationError('timeout', message);
+    }
+    if (code === 2 || /position|location/i.test(message)) {
+      return new GeolocationError('position-unavailable', message);
+    }
+
+    return new GeolocationError('unknown', message);
   }
 }
 

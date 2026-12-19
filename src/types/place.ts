@@ -1,12 +1,16 @@
 import type { Coordinates } from './location';
 
+export type PlaceType = 'stop' | 'poi' | 'favorite';
+
 export interface Place {
   id: string;
   name: string;
   address?: string;
   coordinates: Coordinates;
-  type: 'stop' | 'poi' | 'favorite';
+  type: PlaceType;
   createdAt: number;
+  category?: string;
+  countryCode?: string;
 }
 
 export interface RoutePoint {
@@ -15,11 +19,17 @@ export interface RoutePoint {
   coordinates: Coordinates;
 }
 
+export type RouteMode = 'car' | 'walk';
+
 export interface Route {
   id: string;
   origin: RoutePoint;
   destination: RoutePoint;
-  waypoints?: RoutePoint[];
+  mode: RouteMode;
+  coordinates: [number, number][];
+  distanceMeters: number;
+  durationSeconds: number;
+  provider: string;
   createdAt: number;
 }
 

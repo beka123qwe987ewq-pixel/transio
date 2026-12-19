@@ -1,48 +1,75 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Crosshair } from 'lucide-react';
-import { geolocationService } from '@/services';
-import { BISHKEK_CENTER, BISHKEK_ZOOM } from './mapConstants';
+import type { Coordinates, Place, Route } from '@/types';
 
 interface MapViewProps {
-  center?: [number, number];
-  zoom?: number;
+  initialCenter: [number, number];
+  initialZoom: number;
+  route: Route | null;
+  userLocation: Coordinates | null;
+  focusPlace: Place | null;
+  dark: boolean;
 }
 
-export function MapView({ center = BISHKEK_CENTER, zoom = BISHKEK_ZOOM }: MapViewProps) {
+const TILE_LAYERS = {
+  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+};
+
+const ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; ' +
+  '<a href="https://carto.com/attributions">CARTO</a> &middot; ' +
+  '<a href="https://brouter.de">BRouter</a> &middot; ' +
+  '<a href="https://photon.komoot.io">Photon</a>';
+
+const userIcon = L.divIcon({
+  className: 'map-user-marker',
+  html: '<span class="map-user-dot"></span>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+});
+
+const placeIcon = L.divIcon({
+  className: 'map-place-marker',
+  html: '<span class="map-place-pin"></span>',
+  iconSize: [28, 36],
+  iconAnchor: [14, 32],
+});
+
+export function MapView({
+  initialCenter,
+  initialZoom,
+  route,
+  userLocation,
+  focusPlace,
+  dark,
+}: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileRef = useRef<L.TileLayer | null>(null);
+  const overlayRef = useRef<L.LayerGroup | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container || mapRef.current) return;
 
     const map = L.map(container, {
-      center,
-      zoom,
+      center: initialCenter,
+      zoom: initialZoom,
       zoomControl: false,
       attributionControl: true,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
+    tileRef.current = L.tileLayer(TILE_LAYERS.light, {
       subdomains: 'abcd',
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      maxZoom: 20,
+      attribution: ATTRIBUTION,
     }).addTo(map);
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    const pinIcon = L.divIcon({
-      className: 'map-pin',
-      html: '<span class="map-pin-dot"></span>',
-      iconSize: [20, 20],
-      iconAnchor: [10, 10],
-    });
-
-    L.marker(center, { icon: pinIcon, interactive: false }).addTo(map);
-
+    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
+    overlayRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
     let frame = 0;
@@ -58,26 +85,125 @@ export function MapView({ center = BISHKEK_CENTER, zoom = BISHKEK_ZOOM }: MapVie
       cancelAnimationFrame(frame);
       map.remove();
       mapRef.current = null;
+      tileRef.current = null;
+      overlayRef.current = null;
     };
-  }, [center, zoom]);
+  }, [initialCenter, initialZoom]);
 
-  const handleLocate = async () => {
+  useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    try {
-      const position = await geolocationService.getCurrentPosition();
-      map.flyTo([position.latitude, position.longitude], 15, { duration: 0.8 });
-    } catch {
-      map.flyTo(center, Math.max(zoom, 14), { duration: 0.8 });
+    if (!map || !tileRef.current) return;
+
+    tileRef.current.remove();
+    tileRef.current = L.tileLayer(dark ? TILE_LAYERS.dark : TILE_LAYERS.light, {
+      subdomains: 'abcd',
+      maxZoom: 20,
+      attribution: ATTRIBUTION,
+    }).addTo(map);
+  }, [dark]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const overlay = overlayRef.current;
+    if (!map || !overlay) return;
+
+    overlay.clearLayers();
+
+    if (route && route.coordinates.length > 1) {
+      const latlngs = route.coordinates.map(
+        ([longitude, latitude]) => [latitude, longitude] as [number, number]
+      );
+
+      L.polyline(latlngs, {
+        color: '#0f172a',
+        weight: 12,
+        opacity: 0.28,
+      }).addTo(overlay);
+      L.polyline(latlngs, {
+        color: '#2563eb',
+        weight: 6,
+        opacity: 0.95,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(overlay);
+
+      L.circleMarker([route.origin.coordinates.latitude, route.origin.coordinates.longitude], {
+        radius: 8,
+        color: '#ffffff',
+        weight: 3,
+        fillColor: '#16a34a',
+        fillOpacity: 1,
+      })
+        .addTo(overlay)
+        .bindPopup(route.origin.name);
+
+      L.circleMarker(
+        [route.destination.coordinates.latitude, route.destination.coordinates.longitude],
+        {
+          radius: 8,
+          color: '#ffffff',
+          weight: 3,
+          fillColor: '#dc2626',
+          fillOpacity: 1,
+        }
+      )
+        .addTo(overlay)
+        .bindPopup(route.destination.name);
     }
-  };
+
+    if (userLocation) {
+      L.circle([userLocation.latitude, userLocation.longitude], {
+        radius: userLocation.accuracy ?? 50,
+        color: '#2563eb',
+        weight: 1,
+        fillColor: '#2563eb',
+        fillOpacity: 0.14,
+      }).addTo(overlay);
+
+      L.marker([userLocation.latitude, userLocation.longitude], {
+        icon: userIcon,
+        interactive: false,
+      }).addTo(overlay);
+    }
+
+    if (focusPlace) {
+      L.marker(
+        [focusPlace.coordinates.latitude, focusPlace.coordinates.longitude],
+        { icon: placeIcon }
+      )
+        .addTo(overlay)
+        .bindPopup(focusPlace.name)
+        .openPopup();
+    }
+
+    if (focusPlace) {
+      map.flyTo(
+        [focusPlace.coordinates.latitude, focusPlace.coordinates.longitude],
+        16,
+        { duration: 0.8 }
+      );
+    } else if (route && route.coordinates.length > 1) {
+      const latlngs = route.coordinates.map(
+        ([longitude, latitude]) => [latitude, longitude] as [number, number]
+      );
+      map.fitBounds(L.latLngBounds(latlngs), { padding: [48, 48], maxZoom: 15 });
+    } else if (userLocation) {
+      map.flyTo(
+        [userLocation.latitude, userLocation.longitude],
+        Math.max(map.getZoom(), 15),
+        { duration: 0.8 }
+      );
+    }
+  }, [route, userLocation, focusPlace]);
 
   return (
     <div className="map-view">
-      <div ref={containerRef} className="map-canvas" role="application" aria-label="Map" />
-      <button type="button" className="map-locate-btn" onClick={handleLocate} aria-label="Locate me">
-        <Crosshair />
-      </button>
+      <div
+        ref={containerRef}
+        className="map-canvas"
+        role="application"
+        aria-label="Map"
+      />
     </div>
   );
 }

@@ -1,23 +1,18 @@
-import { useState } from 'react';
-import { useTheme } from '@/hooks';
+import { AppProvider, useApp } from '@/context/AppContext';
 import { BottomNav } from '@/components';
-import {
-  Home,
-  MapPage,
-  RoutesPage,
-  FavoritesPage,
-  ProfilePage,
-} from '@/pages';
-import type { Screen } from '@/types';
+import { FavoritesPage, MapPage, ProfilePage, RoutesPage } from '@/pages';
+import type { Theme } from '@/types';
 
-export function Navigation() {
-  const [active, setActive] = useState<Screen>('home');
-  const { toggleTheme } = useTheme();
+interface NavigationProps {
+  theme: Theme;
+  toggleTheme: () => void;
+}
+
+function NavigationContent({ theme, toggleTheme }: NavigationProps) {
+  const { screen, setScreen } = useApp();
 
   const renderPage = () => {
-    switch (active) {
-      case 'home':
-        return <Home onChangeScreen={setActive} />;
+    switch (screen) {
       case 'map':
         return <MapPage />;
       case 'routes':
@@ -25,18 +20,24 @@ export function Navigation() {
       case 'favorites':
         return <FavoritesPage />;
       case 'profile':
-        return <ProfilePage toggleTheme={toggleTheme} />;
+        return <ProfilePage theme={theme} toggleTheme={toggleTheme} />;
       default:
-        return <Home onChangeScreen={setActive} />;
+        return <MapPage />;
     }
   };
 
   return (
     <div className="app">
-      <main className="app-main">
-        {renderPage()}
-      </main>
-      <BottomNav active={active} onChange={setActive} />
+      <main className="app-main">{renderPage()}</main>
+      <BottomNav active={screen} onChange={setScreen} />
     </div>
+  );
+}
+
+export function Navigation({ theme, toggleTheme }: NavigationProps) {
+  return (
+    <AppProvider>
+      <NavigationContent theme={theme} toggleTheme={toggleTheme} />
+    </AppProvider>
   );
 }

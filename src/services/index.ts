@@ -1,4 +1,4 @@
-export { geolocationService } from './geolocation';
-export { mapService } from './map';
-export { routingService } from './routing';
-export { storageService } from './storage';
+export * from './geocoding';
+export * from './geolocation';
+export * from './routing';
+export * from './storage';

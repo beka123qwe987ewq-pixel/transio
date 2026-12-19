@@ -1,18 +1,17 @@
 import { FavoriteList } from '@/components';
+import { useApp } from '@/context/AppContext';
 import { useFavorites } from '@/hooks';
 import { useTranslation } from '@/locales';
 import type { Favorite } from '@/types';
 
 export function FavoritesPage() {
   const { t } = useTranslation();
-  const { favorites, removeFavorite, isFavorite } = useFavorites();
-
-  const handleDelete = async (id: string) => {
-    await removeFavorite(id);
-  };
+  const { favorites, removeFavorite } = useFavorites();
+  const { setPendingFocusPlace, setScreen } = useApp();
 
   const handlePress = (item: Favorite) => {
-    void isFavorite(item.id);
+    setPendingFocusPlace(item);
+    setScreen('map');
   };
 
   return (
@@ -25,7 +24,7 @@ export function FavoritesPage() {
 
       <FavoriteList
         items={favorites}
-        onDelete={handleDelete}
+        onDelete={removeFavorite}
         onPress={handlePress}
       />
     </div>
