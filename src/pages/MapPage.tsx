@@ -13,7 +13,6 @@ import {
   BISHKEK_ZOOM,
   MapSearchOverlay,
   MapView,
-  RoutePlanner,
 } from '@/components';
 import { useApp } from '@/context/AppContext';
 import { useOnlineStatus, useRoutePlanner, useTheme } from '@/hooks';
@@ -28,7 +27,6 @@ export function MapPage() {
   const {
     pendingRoute,
     pendingFocusPlace,
-    setPendingRoute,
     setPendingFocusPlace,
     addRecentRoute,
   } = useApp();
@@ -38,7 +36,6 @@ export function MapPage() {
   const [geoError, setGeoError] = useState<string | null>(null);
   const [focusPlace, setFocusPlace] = useState<Place | null>(pendingFocusPlace);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [plannerOpen, setPlannerOpen] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapRetry, setMapRetry] = useState(0);
 
@@ -49,12 +46,6 @@ export function MapPage() {
       setFocusPlace(null);
     },
   });
-
-  useEffect(() => {
-    if (!pendingRoute) return;
-    setPlannerOpen(true);
-    setPendingRoute(null);
-  }, [pendingRoute, setPendingRoute]);
 
   useEffect(() => {
     if (pendingFocusPlace) setFocusPlace(pendingFocusPlace);
@@ -236,36 +227,19 @@ export function MapPage() {
       </div>
 
       <div className="map-panel">
-        {plannerOpen ? (
-          <div className="map-sheet">
-            <RoutePlanner controller={planner} online={online} />
+        <div className="map-summary-card">
+          <div className="map-summary-icon">
+            {planner.route ? <Route aria-hidden="true" /> : <Navigation aria-hidden="true" />}
           </div>
-        ) : (
-          <div className="map-summary-card">
-            <div className="map-summary-icon">
-              {planner.route ? <Route aria-hidden="true" /> : <Navigation aria-hidden="true" />}
-            </div>
-            <div className="map-summary-copy">
-              <span className="map-summary-kicker">
-                {planner.route ? t('routes.routeTitle') : t('routes.buildTitle')}
-              </span>
-              <span className="map-summary-title">{summaryLabel}</span>
-              <span className="map-summary-meta">{summaryMeta}</span>
-            </div>
+          <div className="map-summary-copy">
+            <span className="map-summary-kicker">
+              {planner.route ? t('routes.routeTitle') : t('routes.buildTitle')}
+            </span>
+            <span className="map-summary-title">{summaryLabel}</span>
+            <span className="map-summary-meta">{summaryMeta}</span>
           </div>
-        )}
+        </div>
       </div>
-
-      <button
-        type="button"
-        className="map-route-button"
-        onClick={() => setPlannerOpen((value) => !value)}
-        aria-expanded={plannerOpen}
-        aria-label={plannerOpen ? t('common.close') : t('routes.buildTitle')}
-      >
-        {plannerOpen ? <X aria-hidden="true" /> : <Route aria-hidden="true" />}
-        <span>{plannerOpen ? t('common.close') : t('routes.buildTitle')}</span>
-      </button>
 
       <MapSearchOverlay
         open={searchOpen}

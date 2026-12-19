@@ -2770,3 +2770,7 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+.map-canvas {
+  background: #21262e !important;
+}
