@@ -1,32 +1,93 @@
-# React + TypeScript + Vite
+# TRANSIO
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> Навигация по дорогам и общественному транспорту Кыргызстана
 
-Currently, two official plugins are available:
+TRANSIO — мобильное приложение для навигации по дорогам и общественному транспорту
+Кыргызстана. Данная версия — **MVP Foundation**: техническая основа с чистой
+архитектурой, дизайном и готовностью к постепенному внедрению интерактивной карты,
+дорожной сети, маршрутов и остановок.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Технологии
 
-## React Compiler
+- **React + TypeScript**
+- **Vite** (сборка)
+- **Capacitor 6** (обёртка для Android)
+- **Lucide Icons**
+- **OpenStreetMap** — планируемая основа картографической системы (интеграция
+  будет добавлена на следующем этапе)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Функциональность (MVP)
 
-## Expanding the Oxlint configuration
+- Главный экран: приветствие, область будущей карты, поиск, кнопка определения
+  местоположения, быстрый доступ, информационный блок.
+- Карта: подготовленная область для OpenStreetMap, элементы управления масштабом
+  и местоположением, архитектура для дорог/остановок/маршрутов.
+- Маршруты: выбор точки отправления и назначения, кнопка построения маршрута
+  (заглушка для будущего роутинга).
+- Избранное: локальное сохранение и удаление мест (localStorage).
+- Профиль/Настройки: переключение языка, темы, информация о приложении и версия.
+- Локализация: русский (RU), кыргызский (KY), английский (EN).
+- Тема: светлая и тёмная, адаптивная, безопасные области (safe-area) для Android.
+- Нижняя навигация на 5 разделов.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Архитектура
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+src/
+├── components/   UI-компоненты (BottomNav, SearchBar, MapPlaceholder, ...)
+├── pages/        Экраны (Home, Map, Routes, Favorites, Profile)
+├── navigation/   Управление переходами между экранами
+├── services/     Бизнес-сервисы: geolocation, map, routing, storage
+├── hooks/        Хуки: useTheme, useGeolocation, useFavorites
+├── types/        TypeScript-типы (Coordinates, Place, Route, Screen, ...)
+├── locales/      Система мультиязычности (RU/KY/EN) + контекст переводов
+├── assets/       Ресурсы
+└── styles/       CSS-переменные темы и стили компонентов
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Сервисы реализованы как интерфейсы с заглушками, чтобы их можно было заменить
+реальными реализациями (OpenStreetMap/Leaflet, роутинг, бэкенд) без изменения
+интерфейса.
+
+## Запуск
+
+```bash
+npm install
+npm run dev      # разработка
+npm run build    # TypeScript-проверка + production build (dist/)
+npm run preview  # предпросмотр сборки
+```
+
+## Сборка Android (Capacitor)
+
+```bash
+npm run build
+npx cap sync android
+npx cap open android        # открыть Android Studio
+# или сборка из CLI:
+cd android && ./gradlew assembleDebug
+```
+
+Требуется установленный Android SDK (Platform + Build-Tools). Разрешения
+`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` объявлены в
+`android/app/src/main/AndroidManifest.xml`.
+
+## Геолокация
+
+Запрос разрешения и координат выполняются **только по действию пользователя**
+(кнопки), не автоматически при запуске. Используется плагин
+`@capacitor/geolocation` с обработкой отказа и ошибок.
+
+## Локализация
+
+Все пользовательские строки вынесены в `src/locales/{ru,ky,en}.json`. Компоненты
+используют хук `useTranslation()` из `src/locales/context.tsx` — текст не
+прописывается в компонентах.
+
+## Следующие этапы
+
+1. Интеграция реальной карты (Leaflet/MapLibre + OpenStreetMap) и слоёв.
+2. Дорожная сеть и данные о дорожной ситуации.
+3. Остановки, автобусные маршруты и маршрутки на карте.
+4. Роутинг и расчёт времени поездки.
+5. Подключение бэкенда/API для актуальных данных транспорта.
