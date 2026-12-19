@@ -21,7 +21,8 @@
     "offline": "Интернетсиз",
     "reset": "Эсептін кет",
     "retry": "Кайра упаан",
-    "searching": "Издеп жатат…"
+    "searching": "Издеп жатат…",
+    "clear": "Төмөлөт"
   },
   "errors": {
     "geocoding": "Орду табулган жок. Тышкы байланышын текшерип, кайра упаан.",
@@ -35,7 +36,8 @@
     "timeout": "Суроо мүчөбөтү. Кайра упаан.",
     "permission-denied": "Жеринин жеткиликтүүлүгү тынышталган. Бул функцияны колдонуу үчүн жеткиликтүүлүгүн өзгөртүңүз.",
     "position-unavailable": "азыркы учурда жериңиз жеткисиз эмес.",
-    "unknown": "жереңиздеги бир нерсе ката келди."
+    "unknown": "жереңиздеги бир нерсе ката келди.",
+    "map": "Карта кыммунда жеткисиз эмес. Түшүмдүкту текшердип, кайра аракет кыл."
   },
   "home": {
     "welcome": "Кош келдингиз",
@@ -53,13 +55,15 @@
     "layers": "Катамалар",
     "locate": "Менин жерим",
     "region": "Кыргызстан",
-    "subtitle": "OpenStreetMap интеграциясы кечириңиз",
+    "subtitle": "OpenFreeMap картасы жана OpenStreetMap маалыматы",
     "searchLabel": "Орду издөө",
     "searchPlaceholder": "Орун, адрес, тоқтотуу издеңиз",
     "searchHint": "Эң кеминчи 2 символ киргизиңиз",
     "layersLabel": "Карта стили",
     "layerMap": "Карта",
-    "layerVoyager": "Voyager"
+    "layerVoyager": "Voyager",
+    "recentSearches": "Акыркы издөөлөр",
+    "clearHistory": "Тарыхты төмөлөт"
   },
   "routes": {
     "title": "Маршруттар",
@@ -114,7 +118,9 @@
     "photon": "Photon геокодер",
     "brouter": "Жол чыгаруу",
     "favorites": "Сакталган жерлер",
-    "recentRoutes": "Жакын жолдор"
+    "recentRoutes": "Жакын жолдор",
+    "openFreeMap": "OpenFreeMap",
+    "mapTiles": "OpenMapTiles"
   },
   "transit": {
     "title": "Көпкөлөк өткүзмөсү",

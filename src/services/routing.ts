@@ -199,25 +199,46 @@ export const routingService = {
     const cached = cache.get(key);
     if (cached) return cached;
 
-    const result = await fetchRoute(origin, destination, mode);
-    const route: Route = {
-      id: `route_${mode}_${origin.id}_${destination.id}_${Date.now()}`,
-      origin,
-      destination,
-      mode,
-      coordinates: result.coordinates,
-      distanceMeters: result.distanceMeters,
-      durationSeconds:
-        result.durationSeconds > 0
-          ? result.durationSeconds
-          : Math.round(result.distanceMeters / (mode === 'car' ? 14.8 : 1.2)),
-      provider: 'BRouter',
-      createdAt: Date.now(),
-    };
+    let lastError: RoutingError | null = null;
 
-    if (cache.size >= CACHE_LIMIT) cache.clear();
-    cache.set(key, route);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const result = await fetchRoute(origin, destination, mode);
+        const route: Route = {
+          id: `route_${mode}_${origin.id}_${destination.id}_${Date.now()}`,
+          origin,
+          destination,
+          mode,
+          coordinates: result.coordinates,
+          distanceMeters: result.distanceMeters,
+          durationSeconds:
+            result.durationSeconds > 0
+              ? result.durationSeconds
+              : Math.round(result.distanceMeters / (mode === 'car' ? 14.8 : 1.2)),
+          provider: 'BRouter',
+          createdAt: Date.now(),
+        };
 
-    return route;
+        if (cache.size >= CACHE_LIMIT) cache.clear();
+        cache.set(key, route);
+        return route;
+      } catch (error) {
+        lastError = error instanceof RoutingError ? error : new RoutingError('unknown');
+
+        if (
+          attempt === 0 &&
+          (lastError.code === 'no-route' ||
+            lastError.code === 'network' ||
+            lastError.code === 'timeout')
+        ) {
+          await new Promise((resolve) => window.setTimeout(resolve, 600));
+          continue;
+        }
+
+        throw lastError;
+      }
+    }
+
+    throw lastError ?? new RoutingError('unknown');
   },
 };

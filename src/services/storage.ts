@@ -2,7 +2,9 @@ import type { Favorite, Route } from '@/types';
 
 const STORAGE_KEY = 'transio_favorites';
 const RECENT_KEY = 'transio_recent_routes';
+const SEARCH_HISTORY_KEY = 'transio_search_history';
 const MAX_RECENT_ROUTES = 10;
+const MAX_SEARCH_HISTORY = 8;
 
 function isRoute(value: unknown): value is Route {
   if (typeof value !== 'object' || value === null) return false;
@@ -109,6 +111,47 @@ class StorageServiceImpl implements StorageService {
     } catch {
       return;
     }
+  }
+}
+
+export function getSearchHistory(): string[] {
+  try {
+    const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+      .slice(0, MAX_SEARCH_HISTORY);
+  } catch {
+    return [];
+  }
+}
+
+export function addSearchHistory(query: string): string[] {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return getSearchHistory();
+
+  const history = getSearchHistory();
+  const next = [
+    trimmed,
+    ...history.filter((item) => item.toLocaleLowerCase() !== trimmed.toLocaleLowerCase()),
+  ].slice(0, MAX_SEARCH_HISTORY);
+
+  try {
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    return history;
+  }
+
+  return next;
+}
+
+export function clearSearchHistory(): void {
+  try {
+    localStorage.removeItem(SEARCH_HISTORY_KEY);
+  } catch {
+    return;
   }
 }
 

@@ -1,4 +1,5 @@
 import { Geolocation } from '@capacitor/geolocation';
+import { Capacitor } from '@capacitor/core';
 import type { Coordinates, LocationPermission } from '@/types';
 
 const GEOLOCATION_OPTIONS: PositionOptions = {
@@ -31,6 +32,19 @@ export interface GeolocationService {
 
 class GeolocationServiceImpl implements GeolocationService {
   async requestPermission(): Promise<LocationPermission> {
+    if (!Capacitor.isNativePlatform()) {
+      try {
+        if (!('geolocation' in navigator)) throw new GeolocationError('position-unavailable');
+        const status = await navigator.permissions?.query({
+          name: 'geolocation',
+        } as PermissionDescriptor);
+        if (status?.state === 'denied') return { granted: false, status: 'denied' };
+        return { granted: true, status: 'granted' };
+      } catch {
+        return { granted: false, status: 'denied' };
+      }
+    }
+
     try {
       const status = await Geolocation.requestPermissions();
       return {
@@ -43,6 +57,21 @@ class GeolocationServiceImpl implements GeolocationService {
   }
 
   async getCurrentPosition(): Promise<Coordinates> {
+    if (!Capacitor.isNativePlatform()) {
+      return new Promise((resolve, reject) => {
+        if (!('geolocation' in navigator)) {
+          reject(new GeolocationError('position-unavailable'));
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => resolve(this.mapWebPosition(position)),
+          (error) => reject(this.mapError(error)),
+          GEOLOCATION_OPTIONS
+        );
+      });
+    }
+
     try {
       const position = await Geolocation.getCurrentPosition(GEOLOCATION_OPTIONS);
       return this.mapPosition(position);
@@ -52,6 +81,18 @@ class GeolocationServiceImpl implements GeolocationService {
   }
 
   watchPosition(onChange: (coords: Coordinates) => void): () => void {
+    if (!Capacitor.isNativePlatform()) {
+      if (!('geolocation' in navigator)) return () => undefined;
+
+      const id = navigator.geolocation.watchPosition(
+        (position) => onChange(this.mapWebPosition(position)),
+        () => undefined,
+        GEOLOCATION_OPTIONS
+      );
+
+      return () => navigator.geolocation.clearWatch(id);
+    }
+
     let watchId: string | null = null;
 
     Geolocation.watchPosition(
@@ -90,6 +131,18 @@ class GeolocationServiceImpl implements GeolocationService {
     };
     timestamp: number;
   }): Coordinates {
+    return {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      accuracy: position.coords.accuracy,
+      altitude: position.coords.altitude ?? undefined,
+      speed: position.coords.speed ?? undefined,
+      heading: position.coords.heading ?? undefined,
+      timestamp: position.timestamp,
+    };
+  }
+
+  private mapWebPosition(position: GeolocationPosition): Coordinates {
     return {
       latitude: position.coords.latitude,
       longitude: position.coords.longitude,

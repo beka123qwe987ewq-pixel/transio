@@ -87,15 +87,23 @@ export function ProfilePage({ theme, toggleTheme }: ProfilePageProps) {
         </div>
         <div className="about-row">
           <span className="settings-title">{t('profile.osm')}</span>
-          <span className="settings-value">© contributors</span>
+          <span className="settings-value">© OpenStreetMap contributors</span>
+        </div>
+        <div className="about-row">
+          <span className="settings-title">{t('profile.openFreeMap')}</span>
+          <span className="settings-value">tiles.openfreemap.org</span>
+        </div>
+        <div className="about-row">
+          <span className="settings-title">{t('profile.mapTiles')}</span>
+          <span className="settings-value">OpenMapTiles</span>
         </div>
         <div className="about-row">
           <span className="settings-title">{t('profile.photon')}</span>
-          <span className="settings-value">komoot</span>
+          <span className="settings-value">Photon</span>
         </div>
         <div className="about-row">
           <span className="settings-title">{t('profile.brouter')}</span>
-          <span className="settings-value">brouter.de</span>
+          <span className="settings-value">BRouter</span>
         </div>
 
         <div className="settings-divider" />

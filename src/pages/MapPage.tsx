@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Layers,
   Loader2,
   LocateFixed,
-  Map as MapIcon,
   MapPin,
   Navigation,
   Route,
@@ -11,8 +9,8 @@ import {
   X,
 } from 'lucide-react';
 import {
-  KYRGYZSTAN_CENTER,
-  KYRGYZSTAN_ZOOM,
+  BISHKEK_CENTER,
+  BISHKEK_ZOOM,
   MapSearchOverlay,
   MapView,
   RoutePlanner,
@@ -23,8 +21,6 @@ import { useTranslation } from '@/locales';
 import { geocodingService, geolocationService, GeolocationError } from '@/services';
 import type { Coordinates, Place } from '@/types';
 import { formatDistance, formatDuration } from '@/utils/format';
-
-type BaseLayer = 'standard' | 'voyager';
 
 export function MapPage() {
   const { t, locale } = useTranslation();
@@ -43,7 +39,8 @@ export function MapPage() {
   const [focusPlace, setFocusPlace] = useState<Place | null>(pendingFocusPlace);
   const [searchOpen, setSearchOpen] = useState(false);
   const [plannerOpen, setPlannerOpen] = useState(false);
-  const [baseLayer, setBaseLayer] = useState<BaseLayer>('standard');
+  const [mapError, setMapError] = useState<string | null>(null);
+  const [mapRetry, setMapRetry] = useState(0);
 
   const planner = useRoutePlanner({
     initialRoute: pendingRoute,
@@ -66,6 +63,19 @@ export function MapPage() {
   const clearFocus = () => {
     setFocusPlace(null);
     setPendingFocusPlace(null);
+  };
+
+  const handleMapError = useCallback(() => {
+    if (online) setMapError(t('errors.map'));
+  }, [online, t]);
+
+  useEffect(() => {
+    if (online) setMapError(null);
+  }, [online]);
+
+  const retryMap = () => {
+    setMapError(null);
+    setMapRetry((value) => value + 1);
   };
 
   const handleLocate = async () => {
@@ -152,47 +162,29 @@ export function MapPage() {
           <span>{t('map.searchPlaceholder')}</span>
         </button>
 
-        <div className="map-top-actions">
-          {!online && (
-            <span className="status-pill status-offline">{t('common.offline')}</span>
-          )}
-        </div>
-      </div>
-
-      <div className="map-layer-toggle" role="group" aria-label={t('map.layersLabel')}>
         <button
           type="button"
-          className={`layer-option ${baseLayer === 'standard' ? 'active' : ''}`}
-          onClick={() => setBaseLayer('standard')}
-          aria-pressed={baseLayer === 'standard'}
+          className="map-locate-button"
+          onClick={handleLocate}
+          disabled={locating}
+          aria-label={t('map.locate')}
+          title={t('map.locate')}
         >
-          <MapIcon aria-hidden="true" />
-          {t('map.layerMap')}
-        </button>
-        <button
-          type="button"
-          className={`layer-option ${baseLayer === 'voyager' ? 'active' : ''}`}
-          onClick={() => setBaseLayer('voyager')}
-          aria-pressed={baseLayer === 'voyager'}
-        >
-          <Layers aria-hidden="true" />
-          {t('map.layerVoyager')}
+          {locating ? <Loader2 className="spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
         </button>
       </div>
-
-      <button
-        type="button"
-        className="map-locate-float"
-        onClick={handleLocate}
-        disabled={locating}
-        aria-label={t('map.locate')}
-        title={t('map.locate')}
-      >
-        {locating ? <Loader2 className="spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
-      </button>
 
       <div className="map-notices">
         {!online && <div className="map-online-banner">{t('errors.offline')}</div>}
+
+        {mapError && (
+          <div className="map-error-banner" role="alert">
+            <span>{mapError}</span>
+            <button type="button" onClick={retryMap}>
+              {t('common.retry')}
+            </button>
+          </div>
+        )}
 
         {geoError && (
           <div className="map-error-banner" role="alert">
@@ -220,13 +212,14 @@ export function MapPage() {
 
       <div className="map-container">
         <MapView
-          initialCenter={KYRGYZSTAN_CENTER}
-          initialZoom={KYRGYZSTAN_ZOOM}
+          key={mapRetry}
+          initialCenter={BISHKEK_CENTER}
+          initialZoom={BISHKEK_ZOOM}
           route={planner.route}
           userLocation={userLocation}
           focusPlace={focusPlace}
           dark={theme === 'dark'}
-          style={baseLayer}
+          onError={handleMapError}
         />
       </div>
 
@@ -247,14 +240,6 @@ export function MapPage() {
               <span className="map-summary-title">{summaryLabel}</span>
               <span className="map-summary-meta">{summaryMeta}</span>
             </div>
-            <button
-              type="button"
-              className="btn btn-primary map-summary-cta"
-              onClick={() => setPlannerOpen(true)}
-            >
-              <Route aria-hidden="true" />
-              {planner.route ? t('routes.routeTitle') : t('routes.buildTitle')}
-            </button>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, MapPin, Search, Star, X } from 'lucide-react';
-import { useFavorites, useGeocoding } from '@/hooks';
+import { History, Loader2, MapPin, Search, Star, X } from 'lucide-react';
+import { useFavorites, useGeocoding, useSearchHistory } from '@/hooks';
 import { useTranslation } from '@/locales';
 import type { Place } from '@/types';
 
@@ -45,6 +45,7 @@ export function MapSearchOverlay({
   const { t } = useTranslation();
   const { results, loading, error, search } = useGeocoding();
   const { favorites, toggleFavorite } = useFavorites();
+  const { history, add: addSearch, clear: clearSearch } = useSearchHistory();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -83,6 +84,7 @@ export function MapSearchOverlay({
   const message = error ? translateGeocodingError(error.code, online, t) : null;
   const isFavorite = (place: Place) => favorites.some((item) => item.id === place.id);
   const handleSelect = (place: Place) => {
+    addSearch(query.trim() || place.name);
     onSelect(place);
     onClose();
   };
@@ -117,11 +119,53 @@ export function MapSearchOverlay({
             spellCheck={false}
             onChange={(event) => setQuery(event.target.value)}
           />
+          {query.length > 0 && (
+            <button
+              type="button"
+              className="map-search-clear"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
+              aria-label={t('common.clear')}
+            >
+              <X aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         <div className="map-search-results">
           {query.trim().length < 2 && (
-            <div className="map-search-state">{t('map.searchHint')}</div>
+            <>
+              <div className="map-search-state">{t('map.searchHint')}</div>
+              {history.length > 0 && (
+                <div className="map-search-history">
+                  <div className="map-search-history-head">
+                    <span>
+                      <History aria-hidden="true" />
+                      {t('map.recentSearches')}
+                    </span>
+                    <button type="button" onClick={clearSearch}>
+                      {t('map.clearHistory')}
+                    </button>
+                  </div>
+                  <div className="map-search-history-list">
+                    {history.map((item) => (
+                      <button
+                        type="button"
+                        key={item}
+                        onClick={() => {
+                          setQuery(item);
+                          inputRef.current?.focus();
+                        }}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {loading && results.length === 0 && (

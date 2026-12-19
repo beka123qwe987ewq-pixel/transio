@@ -21,7 +21,8 @@
     "offline": "Offline",
     "reset": "Reset",
     "retry": "Retry",
-    "searching": "Searching…"
+    "searching": "Searching…",
+    "clear": "Clear"
   },
   "errors": {
     "geocoding": "Could not find that place. Check your connection and try again.",
@@ -35,7 +36,8 @@
     "timeout": "The request timed out. Try again.",
     "permission-denied": "Location permission was denied. Enable location access to use this feature.",
     "position-unavailable": "Your location is currently unavailable.",
-    "unknown": "Something went wrong with your location."
+    "unknown": "Something went wrong with your location.",
+    "map": "The map is temporarily unavailable. Check your connection and retry."
   },
   "home": {
     "welcome": "Welcome",
@@ -53,13 +55,15 @@
     "layers": "Layers",
     "locate": "My location",
     "region": "Kyrgyzstan",
-    "subtitle": "OpenStreetMap integration will be added here",
+    "subtitle": "OpenFreeMap with OpenStreetMap data",
     "searchLabel": "Search places",
     "searchPlaceholder": "Search places, addresses, stops",
     "searchHint": "Enter at least 2 characters",
     "layersLabel": "Map style",
     "layerMap": "Map",
-    "layerVoyager": "Voyager"
+    "layerVoyager": "Voyager",
+    "recentSearches": "Recent searches",
+    "clearHistory": "Clear history"
   },
   "routes": {
     "title": "Routes",
@@ -114,7 +118,9 @@
     "photon": "Photon geocoder",
     "brouter": "Routing",
     "favorites": "Saved places",
-    "recentRoutes": "Recent routes"
+    "recentRoutes": "Recent routes",
+    "openFreeMap": "OpenFreeMap",
+    "mapTiles": "OpenMapTiles"
   },
   "transit": {
     "title": "Public transport",

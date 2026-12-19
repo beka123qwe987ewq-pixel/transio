@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import 'leaflet/dist/leaflet.css';
 import type { Coordinates, Place, Route } from '@/types';
 
@@ -10,25 +12,18 @@ interface MapViewProps {
   userLocation: Coordinates | null;
   focusPlace: Place | null;
   dark: boolean;
-  style?: 'standard' | 'voyager';
+  onError?: (message: string) => void;
 }
 
-const TILE_LAYERS = {
-  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-  voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-};
-
-function tileUrl(dark: boolean, style: 'standard' | 'voyager'): string {
-  if (dark) return TILE_LAYERS.dark;
-  return style === 'voyager' ? TILE_LAYERS.voyager : TILE_LAYERS.light;
-}
+const STYLE_URLS = {
+  light: 'https://tiles.openfreemap.org/styles/positron',
+  dark: 'https://tiles.openfreemap.org/styles/fiord',
+} as const;
 
 const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; ' +
-  '<a href="https://carto.com/attributions">CARTO</a> &middot; ' +
-  '<a href="https://brouter.de">BRouter</a> &middot; ' +
-  '<a href="https://photon.komoot.io">Photon</a>';
+  '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; ' +
+  '<a href="https://openmaptiles.org">OpenMapTiles</a> ' +
+  'Data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 const userIcon = L.divIcon({
   className: 'map-user-marker',
@@ -51,13 +46,23 @@ export function MapView({
   userLocation,
   focusPlace,
   dark,
-  style = 'standard',
+  onError,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const tileRef = useRef<L.TileLayer | null>(null);
+  const layerRef = useRef<ReturnType<typeof maplibreGL> | null>(null);
   const overlayRef = useRef<L.LayerGroup | null>(null);
-  const initialStyleRef = useRef(style);
+  const initialDarkRef = useRef(dark);
+  const darkRef = useRef(dark);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    darkRef.current = dark;
+  }, [dark]);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -67,49 +72,84 @@ export function MapView({
       center: initialCenter,
       zoom: initialZoom,
       zoomControl: false,
-      attributionControl: true,
+      attributionControl: false,
+      minZoom: 2,
+      maxZoom: 20,
+      maxBounds: [
+        [39.2, 69.2],
+        [43.4, 87.4],
+      ],
+      maxBoundsViscosity: 0.8,
     });
 
-    tileRef.current = L.tileLayer(tileUrl(false, initialStyleRef.current), {
-      subdomains: 'abcd',
-      maxZoom: 20,
-      attribution: ATTRIBUTION,
+    const layer = maplibreGL({
+      style: STYLE_URLS[initialDarkRef.current ? 'dark' : 'light'],
+      interactive: false,
+      attributionControl: false,
+      fadeDuration: 0,
     }).addTo(map);
 
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    const maplibreMap = layer.getMaplibreMap();
+    const attribution = L.control.attribution({ position: 'bottomright' }).addTo(map);
+    const syncAttribution = () => {
+      const container = attribution.getContainer();
+      if (container) container.innerHTML = ATTRIBUTION;
+    };
+
+    const syncMap = () => {
+      syncAttribution();
+      if (darkRef.current && maplibreMap.getLayer('landcover_wood')) {
+        maplibreMap.setLayoutProperty('landcover_wood', 'visibility', 'none');
+      }
+    };
+
+    if (maplibreMap.loaded()) syncMap();
+    else maplibreMap.on('load', syncMap);
+
+    L.control.zoom({ position: 'topright' }).addTo(map);
     L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
     overlayRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    layerRef.current = layer;
 
     let frame = 0;
     const resize = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => map.invalidateSize());
+      frame = requestAnimationFrame(() => {
+        map.invalidateSize();
+        maplibreMap.resize();
+      });
     };
     const observer = new ResizeObserver(resize);
     observer.observe(container);
+    resize();
+
+    let errorTimer = 0;
+    const handleMapError = (event: { error?: { message?: string } }) => {
+      window.clearTimeout(errorTimer);
+      errorTimer = window.setTimeout(() => {
+        onErrorRef.current?.(event.error?.message ?? 'Map failed to load');
+      }, 1200);
+    };
+    maplibreMap.on('error', handleMapError);
 
     return () => {
+      maplibreMap.off('error', handleMapError);
+      window.clearTimeout(errorTimer);
       observer.disconnect();
       cancelAnimationFrame(frame);
       map.remove();
       mapRef.current = null;
-      tileRef.current = null;
+      layerRef.current = null;
       overlayRef.current = null;
     };
   }, [initialCenter, initialZoom]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !tileRef.current) return;
-
-    tileRef.current.remove();
-    tileRef.current = L.tileLayer(tileUrl(dark, style), {
-      subdomains: 'abcd',
-      maxZoom: 20,
-      attribution: ATTRIBUTION,
-    }).addTo(map);
-  }, [dark, style]);
+    const layer = layerRef.current;
+    if (!layer) return;
+    layer.getMaplibreMap().setStyle(STYLE_URLS[dark ? 'dark' : 'light']);
+  }, [dark]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -186,6 +226,11 @@ export function MapView({
         .bindPopup(focusPlace.name)
         .openPopup();
     }
+  }, [route, userLocation, focusPlace, dark]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
 
     if (focusPlace) {
       map.flyTo(
@@ -205,7 +250,7 @@ export function MapView({
         { duration: 0.8 }
       );
     }
-  }, [route, userLocation, focusPlace, dark]);
+  }, [focusPlace, route, userLocation]);
 
   return (
     <div className="map-view">

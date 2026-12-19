@@ -21,7 +21,8 @@
     "offline": "Офлайн",
     "reset": "Сбросить",
     "retry": "Повторить",
-    "searching": "Ищем…"
+    "searching": "Ищем…",
+    "clear": "Очистить"
   },
   "errors": {
     "geocoding": "Не удалось найти место. Проверьте соединение и попробуйте снова.",
@@ -35,7 +36,8 @@
     "timeout": "Истекло время запроса. Попробуйте снова.",
     "permission-denied": "Доступ к местоположению запрещён. Разрешите его, чтобы использовать эту функцию.",
     "position-unavailable": "В настоящее время местоположение недоступно.",
-    "unknown": "Что-то пошло не так с вашим местоположением."
+    "unknown": "Что-то пошло не так с вашим местоположением.",
+    "map": "Карта временно недоступна. Проверьте соединение и попробуйте снова."
   },
   "home": {
     "welcome": "Добро пожаловать",
@@ -53,13 +55,15 @@
     "layers": "Слои",
     "locate": "Моё местоположение",
     "region": "Кыргызстан",
-    "subtitle": "Интеграция OpenStreetMap будет добавлена здесь",
+    "subtitle": "Карты OpenFreeMap и данные OpenStreetMap",
     "searchLabel": "Поиск мест",
     "searchPlaceholder": "Поиск мест, адресов, остановок",
     "searchHint": "Введите минимум 2 символа",
     "layersLabel": "Стиль карты",
     "layerMap": "Карта",
-    "layerVoyager": "Voyager"
+    "layerVoyager": "Voyager",
+    "recentSearches": "Недавние поиски",
+    "clearHistory": "Очистить историю"
   },
   "routes": {
     "title": "Маршруты",
@@ -114,7 +118,9 @@
     "photon": "Геокодер Photon",
     "brouter": "Построение маршрутов",
     "favorites": "Сохранённые места",
-    "recentRoutes": "Недавние маршруты"
+    "recentRoutes": "Недавние маршруты",
+    "openFreeMap": "OpenFreeMap",
+    "mapTiles": "OpenMapTiles"
   },
   "transit": {
     "title": "Общественный транспорт",
