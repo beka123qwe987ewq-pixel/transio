@@ -21,7 +21,7 @@ class GeolocationServiceImpl implements GeolocationService {
         granted: status.location === 'granted',
         status: status.location === 'granted' ? 'granted' : status.location === 'denied' ? 'denied' : 'prompt',
       };
-    } catch (err) {
+    } catch {
       return { granted: false, status: 'denied' };
     }
   }

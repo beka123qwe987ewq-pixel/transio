@@ -5,4 +5,5 @@ export {
   localeLabels,
 } from './dictionary';
 export type { Locale, LocaleKey } from './dictionary';
-export { TranslationProvider, useTranslation } from './context';
+export { TranslationProvider } from './context';
+export { useTranslation } from './TranslationContext';

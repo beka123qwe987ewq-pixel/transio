@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SearchBar, QuickAccessGrid, InfoCard, LocationButton } from '@/components';
 import { useTranslation } from '@/locales';
 import type { Screen } from '@/types';
@@ -7,10 +7,6 @@ export function Home({ onChangeScreen }: { onChangeScreen: (screen: Screen) => v
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
-
-  useEffect(() => {
-    setLocation(null);
-  }, [t]);
 
   const handleLocate = () => {
     setLocation({ lat: 41.0, lng: 75.0 });
