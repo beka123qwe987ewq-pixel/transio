@@ -39,7 +39,7 @@ export function ProfilePage({ theme, toggleTheme }: ProfilePageProps) {
         </div>
         <div className="profile-hero-copy">
           <span className="profile-eyebrow">{t('profile.about')}</span>
-          <h2 className="profile-name">TRANSIO</h2>
+          <h2 className="profile-name">MoveKG</h2>
           <p className="profile-tagline">{t('app.tagline')}</p>
         </div>
         <span className="profile-version">{t('profile.appVersion')}</span>

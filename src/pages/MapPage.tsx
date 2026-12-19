@@ -144,11 +144,23 @@ export function MapPage() {
     <div className="map-page">
       <div className="map-topbar">
         <div className="map-brand-chip">
-          <span className="map-brand-mark">
-            <Navigation aria-hidden="true" />
+          <span className="map-brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+              <rect width="48" height="48" rx="12" fill="currentColor" />
+              <path
+                stroke="currentColor"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8 24 L20 12 L36 24"
+              />
+              <circle cx="20" cy="12" r="3" fill="currentColor" />
+              <path fill="currentColor" d="M20 15 L24 19 L28 15 Z" />
+              <circle cx="24" cy="19" r="1.5" fill="currentColor" />
+            </svg>
           </span>
           <span className="map-brand-text">
-            <strong>TRANSIO</strong>
+            <strong>MoveKG</strong>
             <small>{t('map.region')}</small>
           </span>
         </div>

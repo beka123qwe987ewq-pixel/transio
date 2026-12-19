@@ -416,13 +416,13 @@
 .bottom-nav {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
   gap: 4px;
   padding: 8px 8px calc(8px + var(--safe-area-inset-bottom));
   background: var(--color-surface-elevated);
   border-top: 1px solid var(--color-border);
-  box-shadow: 0 -6px 24px -12px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 -4px 12px -4px rgba(15, 23, 42, 0.10);
   z-index: 10;
 }
 
@@ -722,7 +722,7 @@
   background: #2a1416;
 }
 
-/* TRANSIO premium design system */
+/* MoveKG minimal design system */
 :root {
   color-scheme: light;
 }

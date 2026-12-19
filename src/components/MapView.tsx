@@ -158,7 +158,7 @@ export function MapView({
 
     overlay.clearLayers();
 
-    const routeColor = dark ? '#7fe3ff' : '#36bffa';
+    const routeColor = dark ? '#e2e8f0' : '#36bffa';
 
     if (route && route.coordinates.length > 1) {
       const latlngs = route.coordinates.map(
