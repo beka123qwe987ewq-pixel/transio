@@ -3,8 +3,6 @@ import {
   Loader2,
   LocateFixed,
   MapPin,
-  Navigation,
-  Route,
   Search,
   X,
 } from 'lucide-react';
@@ -19,10 +17,9 @@ import { useOnlineStatus, useRoutePlanner, useTheme } from '@/hooks';
 import { useTranslation } from '@/locales';
 import { geocodingService, geolocationService, GeolocationError } from '@/services';
 import type { Coordinates, Place } from '@/types';
-import { formatDistance, formatDuration } from '@/utils/format';
 
 export function MapPage() {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const { theme } = useTheme();
   const {
     pendingRoute,
@@ -116,21 +113,6 @@ export function MapPage() {
     setPendingFocusPlace(place);
   };
 
-  const summaryLabel = planner.route
-    ? `${formatDistance(planner.route.distanceMeters, locale)} · ${formatDuration(
-        planner.route.durationSeconds,
-        locale
-      )}`
-    : focusPlace
-      ? focusPlace.name
-      : t('routes.selectBothHint');
-
-  const summaryMeta = planner.route
-    ? `${planner.origin.place?.name ?? planner.origin.text} → ${planner.destination.place?.name ?? planner.destination.text}`
-    : focusPlace
-      ? t('routes.routeTitle')
-      : t('map.region');
-
   return (
     <div className="map-page">
       <div className="map-topbar">
@@ -152,7 +134,6 @@ export function MapPage() {
           </span>
           <span className="map-brand-text">
             <strong>MoveKG</strong>
-            <small>{t('map.region')}</small>
           </span>
         </div>
 
@@ -226,20 +207,7 @@ export function MapPage() {
         />
       </div>
 
-      <div className="map-panel">
-        <div className="map-summary-card">
-          <div className="map-summary-icon">
-            {planner.route ? <Route aria-hidden="true" /> : <Navigation aria-hidden="true" />}
-          </div>
-          <div className="map-summary-copy">
-            <span className="map-summary-kicker">
-              {planner.route ? t('routes.routeTitle') : t('routes.buildTitle')}
-            </span>
-            <span className="map-summary-title">{summaryLabel}</span>
-            <span className="map-summary-meta">{summaryMeta}</span>
-          </div>
-        </div>
-      </div>
+      <div className="map-panel" />
 
       <MapSearchOverlay
         open={searchOpen}
