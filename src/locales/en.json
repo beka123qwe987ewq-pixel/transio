@@ -1,0 +1,63 @@
+{
+  "app": {
+    "name": "TRANSIO",
+    "tagline": "Road and public transport navigation in Kyrgyzstan"
+  },
+  "common": {
+    "home": "Home",
+    "map": "Map",
+    "routes": "Routes",
+    "favorites": "Favorites",
+    "profile": "Profile",
+    "search": "Search",
+    "save": "Save",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "close": "Close",
+    "locate": "My location"
+  },
+  "home": {
+    "welcome": "Welcome",
+    "subtitle": "Travel across Kyrgyzstan with comfort",
+    "searchPlaceholder": "Search for addresses, stops, routes",
+    "locateButton": "My location",
+    "quickAccess": "Quick access",
+    "roads": "Roads",
+    "transport": "Public transport",
+    "infoTitle": "About roads and transport",
+    "infoText": "Information about the road network and public transport routes of Kyrgyzstan will be available soon."
+  },
+  "map": {
+    "title": "Map",
+    "layers": "Layers",
+    "locate": "My location",
+    "subtitle": "OpenStreetMap integration will be added here"
+  },
+  "routes": {
+    "title": "Routes",
+    "origin": "Origin",
+    "destination": "Destination",
+    "build": "Build route",
+    "originPlaceholder": "From",
+    "destinationPlaceholder": "To"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "empty": "No saved places yet",
+    "emptySub": "Save your favorite places to find them quickly later",
+    "delete": "Delete"
+  },
+  "profile": {
+    "title": "Profile",
+    "settings": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "about": "About app",
+    "version": "App version",
+    "appVersion": "1.0.0"
+  }
+}

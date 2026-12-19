@@ -1,60 +1,32 @@
-# TRANSIO
+# React + TypeScript + Vite
 
-Android-first public transport navigation starter for Kyrgyzstan.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-## Current status
+Currently, two official plugins are available:
 
-- [x] React + TypeScript + Vite foundation
-- [x] Capacitor Android configuration
-- [x] MapLibre interactive map
-- [x] OpenStreetMap stop discovery through Overpass API
-- [x] Bishkek and Kara-Balta initial map areas
-- [x] Russian, Kyrgyz and English interface
-- [x] Light/dark theme
-- [x] Saved stops in local storage
-- [x] GitHub Actions debug APK workflow
-- [ ] Verified local GTFS feed integration
-- [ ] Real-time vehicle GPS integration
-- [ ] Public transport journey planner
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Important data note
+## React Compiler
 
-Stops are fetched from OpenStreetMap at runtime. Coverage and tagging may be incomplete.
-This starter does not claim that live bus positions or verified public-transport timetables are available.
-No fictional vehicles or timetables are displayed.
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## Local development
+## Expanding the Oxlint configuration
 
-Requirements: Node.js 20 and Android SDK for local Android builds.
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
 
-```bash
-npm install
-npm run dev
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
 
-## Android build
-
-```bash
-npm install
-npm run build
-npx cap add android
-npx cap sync android
-cd android
-./gradlew assembleDebug
-```
-
-APK output:
-
-`android/app/build/outputs/apk/debug/app-debug.apk`
-
-## GitHub Actions
-
-Every push to `main` runs `.github/workflows/android-build.yml` and uploads `TRANSIO.apk` as an artifact.
-
-Pushing a tag such as `v0.1.0` runs the release workflow and publishes the APK in GitHub Releases.
-
-## Map data and attribution
-
-MapLibre renders the map using the OpenFreeMap Liberty style by default.
-Stop discovery uses OpenStreetMap data through public Overpass API instances.
-Keep attribution visible and follow each provider's usage policies. Public endpoints have rate limits and are not guaranteed service-level APIs.
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.

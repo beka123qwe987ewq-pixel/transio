@@ -1,0 +1,13 @@
+node_modules
+dist
+build
+*.log
+.DS_Store
+.vscode
+.idea
+local.properties
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/.idea

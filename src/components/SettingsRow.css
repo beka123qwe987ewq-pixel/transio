@@ -1,0 +1,49 @@
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background var(--transition-fast);
+  text-align: left;
+}
+
+.settings-row:active {
+  background: var(--color-surface-elevated);
+}
+
+.settings-title {
+  color: var(--color-text);
+}
+
+.settings-value {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.language-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.language-select-input {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  color: var(--color-text);
+  font-size: 13px;
+  outline: none;
+}
