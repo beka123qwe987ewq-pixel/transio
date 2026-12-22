@@ -57,6 +57,8 @@
     "region": "Kyrgyzstan",
     "subtitle": "OpenFreeMap with OpenStreetMap data",
     "searchLabel": "Search places",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
     "searchPlaceholder": "Search places, addresses, stops",
     "searchHint": "Enter at least 2 characters",
     "layersLabel": "Map style",
@@ -92,7 +94,12 @@
     "removeRecent": "Remove route from history",
     "originPlaceholder": "From",
     "destinationPlaceholder": "To",
-    "resetRoute": "Reset route"
+    "resetRoute": "Reset route",
+    "typeStop": "Stop",
+    "typePoi": "Point of interest",
+    "typeFavorite": "Favorite",
+    "typeRoute": "Route",
+    "routeHere": "Route here"
   },
   "favorites": {
     "title": "Favorites",

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useImperativeHandle, useRef } from 'react';
 import L from 'leaflet';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -21,6 +21,7 @@ interface MapViewProps {
   routeShapes: RouteShape[];
   dark: boolean;
   onError?: (message: string) => void;
+  zoomApiRef?: React.Ref<{ zoomIn: () => void; zoomOut: () => void }>;
 }
 
 const STYLE_URLS = {
@@ -209,6 +210,7 @@ export function MapView({
   routeShapes,
   dark,
   onError,
+  zoomApiRef,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -219,6 +221,7 @@ export function MapView({
   const initialDarkRef = useRef(dark);
   const darkRef = useRef(dark);
   const onErrorRef = useRef(onError);
+  const zoomApiRefInternal = useRef<{ zoomIn: () => void; zoomOut: () => void } | null>(null);
 
   useEffect(() => {
     darkRef.current = dark;
@@ -272,11 +275,15 @@ export function MapView({
     if (maplibreMap.loaded()) syncMap();
     else maplibreMap.on('load', syncMap);
 
-    L.control.zoom({ position: 'topright' }).addTo(map);
     L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
     overlayRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
     layerRef.current = layer;
+
+    zoomApiRefInternal.current = {
+      zoomIn: () => map.zoomIn(),
+      zoomOut: () => map.zoomOut(),
+    };
 
     let frame = 0;
     const resize = () => {
@@ -480,6 +487,15 @@ export function MapView({
       map.fitBounds(L.latLngBounds(bounds), { padding: [48, 48], maxZoom: 14 });
     }
   }, [focusPlace, route, userLocation, vehicles]);
+
+  useImperativeHandle(
+    zoomApiRef,
+    () => ({
+      zoomIn: () => mapRef.current?.zoomIn(),
+      zoomOut: () => mapRef.current?.zoomOut(),
+    }),
+    []
+  );
 
   return (
     <div className="map-view">

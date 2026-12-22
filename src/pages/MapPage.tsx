@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Loader2,
   LocateFixed,
-  MapPin,
   Search,
   X,
-} from 'lucide-react';import {
+} from 'lucide-react';
+import {
   BISHKEK_CENTER,
   BISHKEK_ZOOM,
   MapSearchOverlay,
   MapView,
 } from '@/components';
+import { PlaceBottomPanel } from '@/components/PlaceBottomPanel';
 import { useApp } from '@/context/AppContext';
 import { useLivePositions, useOnlineStatus, useRoutePlanner, useTheme } from '@/hooks';
 import { useTranslation } from '@/locales';
@@ -34,6 +35,7 @@ export function MapPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapRetry, setMapRetry] = useState(0);
+  const zoomApiRef = useRef<{ zoomIn: () => void; zoomOut: () => void } | null>(null);
 
   const { vehicles, routeShapes, loading, error: supabaseError, configured, reload } =
     useLivePositions();
@@ -115,61 +117,21 @@ export function MapPage() {
     setPendingFocusPlace(place);
   };
 
+  const handleRouteHere = (place: Place) => {
+    planner.setDestinationPlace(place, true);
+  };
+
   return (
     <div className="map-page">
       <div className="map-topbar">
-        <div className="map-brand-chip">
-          <span className="map-brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
-              <rect width="48" height="48" rx="12" fill="currentColor" />
-              <path
-                stroke="currentColor"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M8 24 L20 12 L36 24"
-              />
-              <circle cx="20" cy="12" r="3" fill="currentColor" />
-              <path fill="currentColor" d="M20 15 L24 19 L28 15 Z" />
-              <circle cx="24" cy="19" r="1.5" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="map-brand-text">
-            <strong>MoveKG</strong>
-          </span>
-        </div>
-
         <button
           type="button"
-          className="map-search-pill"
+          className="map-search-field"
           onClick={() => setSearchOpen(true)}
         >
           <Search aria-hidden="true" />
           <span>{t('map.searchPlaceholder')}</span>
         </button>
-
-        <button
-          type="button"
-          className="map-locate-button"
-          onClick={handleLocate}
-          disabled={locating}
-          aria-label={t('map.locate')}
-          title={t('map.locate')}
-        >
-          {locating ? <Loader2 className="spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
-        </button>
-
-        {planner.route && (
-          <button
-            type="button"
-            className="map-reset-button"
-            onClick={() => planner.reset()}
-            aria-label={t('routes.resetRoute')}
-            title={t('routes.resetRoute')}
-          >
-            <X aria-hidden="true" />
-          </button>
-        )}
       </div>
 
       <div className="map-notices">
@@ -211,16 +173,6 @@ export function MapPage() {
             </button>
           </div>
         )}
-
-        {focusPlace && !searchOpen && (
-          <div className="map-focus-pill">
-            <MapPin aria-hidden="true" />
-            <span>{focusPlace.name}</span>
-            <button type="button" onClick={clearFocus} aria-label={t('common.close')}>
-              <X aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </div>
 
       <div className="map-container">
@@ -235,10 +187,49 @@ export function MapPage() {
           routeShapes={routeShapes}
           dark={theme === 'dark'}
           onError={handleMapError}
+          zoomApiRef={zoomApiRef}
         />
-      </div>
 
-      <div className="map-panel" />
+        <div className="map-controls">
+          <button
+            type="button"
+            className="map-zoom-button"
+            onClick={() => zoomApiRef.current?.zoomIn()}
+            aria-label={t('map.zoomIn')}
+            title={t('map.zoomIn')}
+          >
+            <span aria-hidden="true">+</span>
+          </button>
+          <button
+            type="button"
+            className="map-zoom-button"
+            onClick={() => zoomApiRef.current?.zoomOut()}
+            aria-label={t('map.zoomOut')}
+            title={t('map.zoomOut')}
+          >
+            <span aria-hidden="true">−</span>
+          </button>
+          <button
+            type="button"
+            className="map-control-button"
+            onClick={handleLocate}
+            disabled={locating}
+            aria-label={t('map.locate')}
+            title={t('map.locate')}
+          >
+            {locating ? <Loader2 className="spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
+          </button>
+        </div>
+
+        {focusPlace && (
+          <PlaceBottomPanel
+            place={focusPlace}
+            userLocation={userLocation}
+            onClose={clearFocus}
+            onRouteHere={handleRouteHere}
+          />
+        )}
+      </div>
 
       <MapSearchOverlay
         open={searchOpen}

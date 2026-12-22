@@ -57,6 +57,8 @@
     "region": "Кыргызстан",
     "subtitle": "Карты OpenFreeMap и данные OpenStreetMap",
     "searchLabel": "Поиск мест",
+    "zoomIn": "Приблизить",
+    "zoomOut": "Отдалить",
     "searchPlaceholder": "Поиск мест, адресов, остановок",
     "searchHint": "Введите минимум 2 символа",
     "layersLabel": "Стиль карты",
@@ -92,7 +94,12 @@
     "removeRecent": "Удалить маршрут из истории",
     "originPlaceholder": "Откуда",
     "destinationPlaceholder": "Куда",
-    "resetRoute": "Сбросить маршрут"
+    "resetRoute": "Сбросить маршрут",
+    "typeStop": "Остановка",
+    "typePoi": "Точка интереса",
+    "typeFavorite": "Избранное",
+    "typeRoute": "Маршрут",
+    "routeHere": "Маршрут сюда"
   },
   "favorites": {
     "title": "Избранное",

@@ -57,6 +57,8 @@
     "region": "Кыргызстан",
     "subtitle": "OpenFreeMap картасы жана OpenStreetMap маалыматы",
     "searchLabel": "Орду издөө",
+    "zoomIn": "Жакында",
+    "zoomOut": "Алыс",
     "searchPlaceholder": "Орун, адрес, тоқтотуу издеңиз",
     "searchHint": "Эң кеминчи 2 символ киргизиңиз",
     "layersLabel": "Карта стили",
@@ -92,7 +94,12 @@
     "removeRecent": "Тарыхтан жолду алып сал",
     "originPlaceholder": "Канча",
     "destinationPlaceholder": "Кайча",
-    "resetRoute": "Жолду тазалоо"
+    "resetRoute": "Жолду тазалоо",
+    "typeStop": "Стация",
+    "typePoi": "Кызыл жайк",
+    "typeFavorite": "Сакталган",
+    "typeRoute": "Жол",
+    "routeHere": "Маршрут сюда"
   },
   "favorites": {
     "title": "Сеилдигинде",
