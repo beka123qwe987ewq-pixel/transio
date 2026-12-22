@@ -28,6 +28,97 @@ const STYLE_URLS = {
   dark: 'https://tiles.openfreemap.org/styles/fiord',
 } as const;
 
+const GRAPHITE_PAINT = {
+  light: {
+    background: '#e5e7eb',
+    water: '#cbd5e1',
+    landuse: '#f3f4f6',
+    building: '#d1d5db',
+    park: '#a3bfa6',
+    wood: '#bbc7b3',
+    road: '#9ca3af',
+    roadMajor: '#e5e7eb',
+  },
+  dark: {
+    background: '#374151',
+    water: '#4b5563',
+    landuse: '#4b5563',
+    building: '#6b7280',
+    park: '#3f624f',
+    wood: '#4a5d48',
+    road: '#6b7280',
+    roadMajor: '#9ca3af',
+  },
+} as const;
+
+function applyGraphiteStyle(maplibreMap: any, dark: boolean) {
+  const theme = dark ? GRAPHITE_PAINT.dark : GRAPHITE_PAINT.light;
+
+  const set = (layerId: string, props: Record<string, unknown>) => {
+    try {
+      if (maplibreMap.getLayer(layerId)) {
+        Object.entries(props).forEach(([key, value]) => {
+          maplibreMap.setPaintProperty(layerId, key, value);
+        });
+      }
+    } catch {
+      // layer may not exist in this style
+    }
+  };
+
+  set('background', { 'background-color': theme.background });
+  set('water', { 'fill-color': theme.water });
+  set('landuse_residential', { 'fill-color': theme.landuse });
+  set('park', { 'fill-color': theme.park });
+  set('building', { 'fill-color': theme.building });
+  set('landcover_wood', { 'fill-color': theme.wood });
+
+  set('highway_motorway_inner', { 'line-color': theme.roadMajor });
+  set('highway_motorway_casing', { 'line-color': theme.road });
+  set('highway_major_inner', { 'line-color': theme.roadMajor });
+  set('highway_major_casing', { 'line-color': theme.road });
+  set('highway_minor', { 'line-color': theme.road });
+  set('highway_path', { 'line-color': theme.road });
+
+  set('highway-name-major', { 'text-color': theme.roadMajor });
+  set('highway-name-minor', { 'text-color': theme.road });
+
+  set('label_city', { 'text-color': theme.roadMajor });
+  set('label_town', { 'text-color': theme.roadMajor });
+  set('label_village', { 'text-color': theme.roadMajor });
+}
+
+function addHouseNumberLayer(maplibreMap: any) {
+  const layerId = 'house-number-label';
+  if (maplibreMap.getLayer(layerId)) return;
+
+  try {
+    maplibreMap.addLayer({
+      id: layerId,
+      type: 'symbol',
+      source: 'openmaptiles',
+      'source-layer': 'building',
+      filter: ['==', '$type', 'Point'],
+      minzoom: 16,
+      layout: {
+        'text-field': ['get', 'addr:housenumber'],
+        'text-size': 10,
+        'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular', 'sans-serif'],
+        'text-anchor': 'center',
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
+      },
+      paint: {
+        'text-color': '#4b5563',
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 1.5,
+      },
+    });
+  } catch {
+    // layer may not be supported
+  }
+}
+
 const ATTRIBUTION =
   '© <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · ' +
   '© <a href="https://openmaptiles.org" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · ' +
@@ -131,6 +222,8 @@ export function MapView({
 
     const syncMap = () => {
       syncAttribution();
+      applyGraphiteStyle(maplibreMap, darkRef.current);
+      addHouseNumberLayer(maplibreMap);
       if (darkRef.current && maplibreMap.getLayer('landcover_wood')) {
         maplibreMap.setLayoutProperty('landcover_wood', 'visibility', 'none');
       }
@@ -179,9 +272,18 @@ export function MapView({
   }, [initialCenter, initialZoom]);
 
   useEffect(() => {
-    const layer = layerRef.current;
-    if (!layer) return;
-    layer.getMaplibreMap().setStyle(STYLE_URLS[dark ? 'dark' : 'light']);
+    const maplibreMap = layerRef.current?.getMaplibreMap();
+    if (!maplibreMap) return;
+    maplibreMap.setStyle(STYLE_URLS[dark ? 'dark' : 'light']);
+    const onStyleLoad = () => {
+      applyGraphiteStyle(maplibreMap, dark);
+      addHouseNumberLayer(maplibreMap);
+    };
+    if (maplibreMap.loaded()) onStyleLoad();
+    else maplibreMap.once('load', onStyleLoad);
+    return () => {
+      try { maplibreMap.off('load', onStyleLoad); } catch { }
+    };
   }, [dark]);
 
   useEffect(() => {

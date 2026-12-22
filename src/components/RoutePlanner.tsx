@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { ArrowRight, ArrowUpDown, Car, Footprints, Loader2, MapPin, Navigation, Route, X } from 'lucide-react';
-import { useFavorites } from '@/hooks';
+import { useFavorites, useGeolocation } from '@/hooks';
 import { useTranslation } from '@/locales';
-import { RoutingError } from '@/services';
-import type { RouteMode } from '@/types';
+import { GeolocationError, RoutingError, geolocationService } from '@/services';
+import type { Place, RouteMode } from '@/types';
 import { formatDistance, formatDuration } from '@/utils/format';
 import { PlaceSearchField } from './PlaceSearchField';
 import type { RoutePlannerController } from '@/hooks';
@@ -42,6 +43,8 @@ function translateRoutingError(
 export function RoutePlanner({ controller, online, onOpenMap }: RoutePlannerProps) {
   const { t, locale } = useTranslation();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { loading: geoLoading } = useGeolocation();
+  const [locateError, setLocateError] = useState<string | null>(null);
   const {
     origin,
     destination,
@@ -59,6 +62,7 @@ export function RoutePlanner({ controller, online, onOpenMap }: RoutePlannerProp
     build,
     clearRoute,
     reset,
+    setOriginPlace,
   } = controller;
 
   const samePoint =
@@ -73,6 +77,33 @@ export function RoutePlanner({ controller, online, onOpenMap }: RoutePlannerProp
 
   const handleModeChange = (nextMode: RouteMode) => {
     if (nextMode !== mode) setMode(nextMode);
+  };
+
+  const handleUseMyLocation = async () => {
+    if (!online) return;
+    setLocateError(null);
+    try {
+      const granted = await geolocationService.requestPermission();
+      if (!granted.granted) {
+        setLocateError(t('errors.permission-denied'));
+        return;
+      }
+      const position = await geolocationService.getCurrentPosition();
+      const place: Place = {
+        id: 'my-location',
+        name: t('routes.currentLocation'),
+        coordinates: position,
+        type: 'poi',
+        createdAt: Date.now(),
+      };
+      setOriginPlace(place, true);
+    } catch (err) {
+      if (err instanceof GeolocationError) {
+        setLocateError(t(`errors.${err.code}`));
+      } else {
+        setLocateError(t('errors.unknown'));
+      }
+    }
   };
 
   return (
@@ -100,6 +131,15 @@ export function RoutePlanner({ controller, online, onOpenMap }: RoutePlannerProp
         <div className="banner banner-offline">{t('errors.offline')}</div>
       )}
 
+      {locateError && (
+        <div className="banner banner-error">
+          <span>{locateError}</span>
+          <button type="button" onClick={() => setLocateError(null)}>
+            {t('common.close')}
+          </button>
+        </div>
+      )}
+
       <div className="route-fields">
         <PlaceSearchField
           id="route-origin"
@@ -113,6 +153,19 @@ export function RoutePlanner({ controller, online, onOpenMap }: RoutePlannerProp
           isFavorite={(place) => isFavorite(place.id)}
           onToggleFavorite={toggleFavorite}
         />
+
+        {online && origin.place ? null : (
+          <button
+            type="button"
+            className="icon-button-small route-locate-button"
+            onClick={handleUseMyLocation}
+            disabled={geoLoading || !online}
+            aria-label={t('map.locate')}
+            title={t('map.locate')}
+          >
+            {geoLoading ? <Loader2 className="spin" aria-hidden="true" /> : <MapPin aria-hidden="true" />}
+          </button>
+        )}
 
         <div className="route-swap-row">
           <span className="route-swap-line" aria-hidden="true" />
