@@ -296,6 +296,7 @@ export function MapView({
     routeShapeLayersRef.current = [];
 
     for (const shape of routeShapes) {
+      if (shape.latitude == null || shape.longitude == null) continue;
       const latlng: [number, number] = [shape.latitude, shape.longitude];
       const polyline = L.polyline([latlng], {
         color: '#36bffa',
