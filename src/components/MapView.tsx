@@ -31,13 +31,16 @@ const STYLE_URLS = {
 const GRAPHITE_PAINT = {
   light: {
     background: '#e5e7eb',
-    water: '#cbd5e1',
+    water: '#9ca3af',
     landuse: '#f3f4f6',
     building: '#d1d5db',
     park: '#a3bfa6',
     wood: '#bbc7b3',
     road: '#9ca3af',
-    roadMajor: '#e5e7eb',
+    roadMajor: '#ffffff',
+    boundary: '#d1d5db',
+    label: '#374151',
+    labelHalo: '#ffffff',
   },
   dark: {
     background: '#374151',
@@ -48,49 +51,86 @@ const GRAPHITE_PAINT = {
     wood: '#4a5d48',
     road: '#6b7280',
     roadMajor: '#9ca3af',
+    boundary: '#4b5563',
+    label: '#e5e7eb',
+    labelHalo: '#374151',
   },
 } as const;
 
 function applyGraphiteStyle(maplibreMap: any, dark: boolean) {
   const theme = dark ? GRAPHITE_PAINT.dark : GRAPHITE_PAINT.light;
 
-  const set = (layerId: string, props: Record<string, unknown>) => {
+  const layers = maplibreMap.getStyle().layers ?? [];
+
+  for (const layer of layers) {
+    const id = layer.id;
+    const type = layer.type;
+
     try {
-      if (maplibreMap.getLayer(layerId)) {
-        Object.entries(props).forEach(([key, value]) => {
-          maplibreMap.setPaintProperty(layerId, key, value);
-        });
+      if (type === 'background') {
+        maplibreMap.setPaintProperty(id, 'background-color', theme.background);
+      } else if (type === 'fill' || type === 'fill-extrusion') {
+        if (id.includes('water') || id === 'waterway') {
+          maplibreMap.setPaintProperty(id, 'fill-color', theme.water);
+        } else if (
+          id.includes('park') ||
+          id.includes('wood') ||
+          id.includes('landcover') ||
+          id.includes('glacier') ||
+          id.includes('ice_shelf')
+        ) {
+          maplibreMap.setPaintProperty(id, 'fill-color', theme.park);
+        } else if (id.includes('landuse')) {
+          maplibreMap.setPaintProperty(id, 'fill-color', theme.landuse);
+        } else if (id.includes('building')) {
+          maplibreMap.setPaintProperty(id, 'fill-color', theme.building);
+        } else {
+          maplibreMap.setPaintProperty(id, 'fill-color', theme.landuse);
+        }
+      } else if (type === 'line') {
+        if (id.includes('water') || id.includes('waterway')) {
+          maplibreMap.setPaintProperty(id, 'line-color', theme.water);
+        } else if (id.includes('boundary')) {
+          maplibreMap.setPaintProperty(id, 'line-color', theme.boundary);
+        } else if (id.includes('railway')) {
+          maplibreMap.setPaintProperty(id, 'line-color', theme.road);
+        } else if (
+          id.includes('highway') ||
+          id.includes('road') ||
+          id.includes('tunnel') ||
+          id.includes('aeroway')
+        ) {
+          if (
+            id.includes('major') ||
+            id.includes('motorway') ||
+            id.includes('bridge') ||
+            id.includes('inner')
+          ) {
+            maplibreMap.setPaintProperty(id, 'line-color', theme.roadMajor);
+          } else {
+            maplibreMap.setPaintProperty(id, 'line-color', theme.road);
+          }
+        } else {
+          maplibreMap.setPaintProperty(id, 'line-color', theme.road);
+        }
+      } else if (type === 'symbol') {
+        maplibreMap.setPaintProperty(id, 'text-color', theme.label);
+        maplibreMap.setPaintProperty(id, 'text-halo-color', theme.labelHalo);
+        maplibreMap.setPaintProperty(id, 'text-halo-width', 1.5);
+      } else if (type === 'circle') {
+        maplibreMap.setPaintProperty(id, 'circle-color', theme.building);
       }
     } catch {
-      // layer may not exist in this style
+      // layer may not support this property
     }
-  };
-
-  set('background', { 'background-color': theme.background });
-  set('water', { 'fill-color': theme.water });
-  set('landuse_residential', { 'fill-color': theme.landuse });
-  set('park', { 'fill-color': theme.park });
-  set('building', { 'fill-color': theme.building });
-  set('landcover_wood', { 'fill-color': theme.wood });
-
-  set('highway_motorway_inner', { 'line-color': theme.roadMajor });
-  set('highway_motorway_casing', { 'line-color': theme.road });
-  set('highway_major_inner', { 'line-color': theme.roadMajor });
-  set('highway_major_casing', { 'line-color': theme.road });
-  set('highway_minor', { 'line-color': theme.road });
-  set('highway_path', { 'line-color': theme.road });
-
-  set('highway-name-major', { 'text-color': theme.roadMajor });
-  set('highway-name-minor', { 'text-color': theme.road });
-
-  set('label_city', { 'text-color': theme.roadMajor });
-  set('label_town', { 'text-color': theme.roadMajor });
-  set('label_village', { 'text-color': theme.roadMajor });
+  }
 }
 
-function addHouseNumberLayer(maplibreMap: any) {
+function addHouseNumberLayer(maplibreMap: any, dark: boolean) {
   const layerId = 'house-number-label';
   if (maplibreMap.getLayer(layerId)) return;
+
+  const theme = dark ? GRAPHITE_PAINT.dark : GRAPHITE_PAINT.light;
 
   try {
     maplibreMap.addLayer({
@@ -109,8 +149,8 @@ function addHouseNumberLayer(maplibreMap: any) {
         'text-ignore-placement': true,
       },
       paint: {
-        'text-color': '#4b5563',
-        'text-halo-color': '#ffffff',
+        'text-color': theme.label,
+        'text-halo-color': theme.labelHalo,
         'text-halo-width': 1.5,
       },
     });
@@ -223,7 +263,7 @@ export function MapView({
     const syncMap = () => {
       syncAttribution();
       applyGraphiteStyle(maplibreMap, darkRef.current);
-      addHouseNumberLayer(maplibreMap);
+      addHouseNumberLayer(maplibreMap, darkRef.current);
       if (darkRef.current && maplibreMap.getLayer('landcover_wood')) {
         maplibreMap.setLayoutProperty('landcover_wood', 'visibility', 'none');
       }
@@ -277,7 +317,7 @@ export function MapView({
     maplibreMap.setStyle(STYLE_URLS[dark ? 'dark' : 'light']);
     const onStyleLoad = () => {
       applyGraphiteStyle(maplibreMap, dark);
-      addHouseNumberLayer(maplibreMap);
+      addHouseNumberLayer(maplibreMap, dark);
     };
     if (maplibreMap.loaded()) onStyleLoad();
     else maplibreMap.once('load', onStyleLoad);
