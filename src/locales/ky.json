@@ -138,6 +138,8 @@
     "modeMinibus": "Маршрутка",
     "modeTrolleybus": "Троллейбус",
     "modeTram": "Трамвай",
-    "modeRail": "Кыштак жол"
+    "modeRail": "Кыштак жол",
+    "unconfigured": "Supabase tornoylgo. VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY koshong.",
+    "loadError": "Avtobusdarny jailyoogunda xataga."
   }
 }

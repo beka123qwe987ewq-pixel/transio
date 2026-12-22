@@ -138,6 +138,8 @@
     "modeMinibus": "Minibus",
     "modeTrolleybus": "Trolleybus",
     "modeTram": "Tram",
-    "modeRail": "Rail"
+    "modeRail": "Rail",
+    "unconfigured": "Supabase not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.",
+    "loadError": "Error loading buses."
   }
 }

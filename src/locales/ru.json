@@ -138,6 +138,8 @@
     "modeMinibus": "Маршрутка",
     "modeTrolleybus": "Троллейбус",
     "modeTram": "Трамвай",
-    "modeRail": "Железная дорога"
+    "modeRail": "Железная дорога",
+    "unconfigured": "Supabase не настроен. Добавьте VITE_SUPABASE_URL и VITE_SUPABASE_PUBLISHABLE_KEY.",
+    "loadError": "Ошибка загрузки autobusов."
   }
 }

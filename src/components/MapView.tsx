@@ -3,7 +3,13 @@ import L from 'leaflet';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import 'leaflet/dist/leaflet.css';
-import type { Coordinates, Place, Route } from '@/types';
+import type {
+  Coordinates,
+  Place,
+  Route,
+  LiveVehicle,
+  RouteShape,
+} from '@/types';
 
 interface MapViewProps {
   initialCenter: [number, number];
@@ -11,6 +17,8 @@ interface MapViewProps {
   route: Route | null;
   userLocation: Coordinates | null;
   focusPlace: Place | null;
+  vehicles: LiveVehicle[];
+  routeShapes: RouteShape[];
   dark: boolean;
   onError?: (message: string) => void;
 }
@@ -39,12 +47,21 @@ const placeIcon = L.divIcon({
   iconAnchor: [14, 32],
 });
 
+const vehicleIcon = L.divIcon({
+  className: 'map-vehicle-marker',
+  html: '<span class="map-vehicle-dot"></span>',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+});
+
 export function MapView({
   initialCenter,
   initialZoom,
   route,
   userLocation,
   focusPlace,
+  vehicles,
+  routeShapes,
   dark,
   onError,
 }: MapViewProps) {
@@ -52,6 +69,8 @@ export function MapView({
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<ReturnType<typeof maplibreGL> | null>(null);
   const overlayRef = useRef<L.LayerGroup | null>(null);
+  const vehicleMarkersRef = useRef<Map<string, L.Marker>>(new Map());
+  const routeShapeLayersRef = useRef<L.Polyline[]>([]);
   const initialDarkRef = useRef(dark);
   const darkRef = useRef(dark);
   const onErrorRef = useRef(onError);
@@ -230,6 +249,65 @@ export function MapView({
 
   useEffect(() => {
     const map = mapRef.current;
+    const overlay = overlayRef.current;
+    if (!map || !overlay) return;
+
+    const activeIds = new Set(vehicles.map((v) => v.id));
+
+    for (const vehicle of vehicles) {
+      const latlng: [number, number] = [vehicle.latitude, vehicle.longitude];
+      const existing = vehicleMarkersRef.current.get(vehicle.id);
+
+      if (existing) {
+        existing.setLatLng(latlng);
+      } else {
+        const marker = L.marker(latlng, {
+          icon: vehicleIcon,
+          interactive: true,
+        })
+          .addTo(overlay)
+          .bindPopup(
+            `<strong>${vehicle.vehicle_number ?? 'Автобус'}</strong><br>` +
+            `${vehicle.route_number ?? ''} ${vehicle.route_name ?? ''}`.trim()
+          );
+        vehicleMarkersRef.current.set(vehicle.id, marker);
+      }
+    }
+
+    for (const id of vehicleMarkersRef.current.keys()) {
+      if (!activeIds.has(id)) {
+        const marker = vehicleMarkersRef.current.get(id);
+        if (marker) {
+          overlay.removeLayer(marker);
+          vehicleMarkersRef.current.delete(id);
+        }
+      }
+    }
+  }, [vehicles, overlayRef]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const overlay = overlayRef.current;
+    if (!map || !overlay) return;
+
+    for (const layer of routeShapeLayersRef.current) {
+      overlay.removeLayer(layer);
+    }
+    routeShapeLayersRef.current = [];
+
+    for (const shape of routeShapes) {
+      const latlng: [number, number] = [shape.latitude, shape.longitude];
+      const polyline = L.polyline([latlng], {
+        color: '#36bffa',
+        weight: 3,
+        opacity: 0.6,
+      }).addTo(overlay);
+      routeShapeLayersRef.current.push(polyline);
+    }
+  }, [routeShapes, overlayRef]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map) return;
 
     if (focusPlace) {
@@ -249,8 +327,11 @@ export function MapView({
         Math.max(map.getZoom(), 15),
         { duration: 0.8 }
       );
+    } else if (vehicles.length > 0) {
+      const bounds = vehicles.map((v) => [v.latitude, v.longitude] as [number, number]);
+      map.fitBounds(L.latLngBounds(bounds), { padding: [48, 48], maxZoom: 14 });
     }
-  }, [focusPlace, route, userLocation]);
+  }, [focusPlace, route, userLocation, vehicles]);
 
   return (
     <div className="map-view">

@@ -2774,3 +2774,22 @@
 .map-canvas {
   background: #21262e !important;
 }
+
+.map-vehicle-marker {
+  display: grid;
+  place-items: center;
+}
+
+.map-vehicle-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #36bffa;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(2, 6, 16, 0.45);
+}
+
+.dark .map-vehicle-dot {
+  background: #22d3ee;
+}
+

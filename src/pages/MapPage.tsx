@@ -13,7 +13,7 @@ import {
   MapView,
 } from '@/components';
 import { useApp } from '@/context/AppContext';
-import { useOnlineStatus, useRoutePlanner, useTheme } from '@/hooks';
+import { useLivePositions, useOnlineStatus, useRoutePlanner, useTheme } from '@/hooks';
 import { useTranslation } from '@/locales';
 import { geocodingService, geolocationService, GeolocationError } from '@/services';
 import type { Coordinates, Place } from '@/types';
@@ -35,6 +35,9 @@ export function MapPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapRetry, setMapRetry] = useState(0);
+
+  const { vehicles, routeShapes, loading, error: supabaseError, configured, reload } =
+    useLivePositions();
 
   const planner = useRoutePlanner({
     initialRoute: pendingRoute,
@@ -161,6 +164,21 @@ export function MapPage() {
       <div className="map-notices">
         {!online && <div className="map-online-banner">{t('errors.offline')}</div>}
 
+        {!configured && (
+          <div className="map-error-banner" role="alert">
+            <span>{t('transit.unconfigured')}</span>
+          </div>
+        )}
+
+        {configured && supabaseError && !loading && (
+          <div className="map-error-banner" role="alert">
+            <span>{t('transit.loadError')}</span>
+            <button type="button" onClick={reload}>
+              {t('common.retry')}
+            </button>
+          </div>
+        )}
+
         {mapError && (
           <div className="map-error-banner" role="alert">
             <span>{mapError}</span>
@@ -202,6 +220,8 @@ export function MapPage() {
           route={planner.route}
           userLocation={userLocation}
           focusPlace={focusPlace}
+          vehicles={vehicles}
+          routeShapes={routeShapes}
           dark={theme === 'dark'}
           onError={handleMapError}
         />
