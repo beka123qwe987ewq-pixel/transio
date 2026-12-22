@@ -54,6 +54,20 @@ const vehicleIcon = L.divIcon({
   iconAnchor: [9, 9],
 });
 
+const originIcon = L.divIcon({
+  className: 'map-route-origin-marker',
+  html: '<span class="map-route-letter map-route-letter-a">A</span>',
+  iconSize: [26, 26],
+  iconAnchor: [13, 13],
+});
+
+const destinationIcon = L.divIcon({
+  className: 'map-route-destination-marker',
+  html: '<span class="map-route-letter map-route-letter-b">B</span>',
+  iconSize: [26, 26],
+  iconAnchor: [13, 13],
+});
+
 export function MapView({
   initialCenter,
   initialZoom,
@@ -197,25 +211,16 @@ export function MapView({
         lineJoin: 'round',
       }).addTo(overlay);
 
-      L.circleMarker([route.origin.coordinates.latitude, route.origin.coordinates.longitude], {
-        radius: 8,
-        color: '#ffffff',
-        weight: 3,
-        fillColor: '#16a34a',
-        fillOpacity: 1,
-      })
+      L.marker(
+        [route.origin.coordinates.latitude, route.origin.coordinates.longitude],
+        { icon: originIcon, interactive: false }
+      )
         .addTo(overlay)
         .bindPopup(route.origin.name);
 
-      L.circleMarker(
+      L.marker(
         [route.destination.coordinates.latitude, route.destination.coordinates.longitude],
-        {
-          radius: 8,
-          color: '#ffffff',
-          weight: 3,
-          fillColor: '#dc2626',
-          fillOpacity: 1,
-        }
+        { icon: destinationIcon, interactive: false }
       )
         .addTo(overlay)
         .bindPopup(route.destination.name);

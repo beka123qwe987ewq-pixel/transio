@@ -5,8 +5,7 @@ import {
   MapPin,
   Search,
   X,
-} from 'lucide-react';
-import {
+} from 'lucide-react';import {
   BISHKEK_CENTER,
   BISHKEK_ZOOM,
   MapSearchOverlay,
@@ -159,6 +158,18 @@ export function MapPage() {
         >
           {locating ? <Loader2 className="spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
         </button>
+
+        {planner.route && (
+          <button
+            type="button"
+            className="map-reset-button"
+            onClick={() => planner.reset()}
+            aria-label={t('routes.resetRoute')}
+            title={t('routes.resetRoute')}
+          >
+            <X aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <div className="map-notices">

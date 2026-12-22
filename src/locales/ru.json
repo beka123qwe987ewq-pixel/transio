@@ -91,7 +91,8 @@
     "clearHistory": "Очистить историю",
     "removeRecent": "Удалить маршрут из истории",
     "originPlaceholder": "Откуда",
-    "destinationPlaceholder": "Куда"
+    "destinationPlaceholder": "Куда",
+    "resetRoute": "Сбросить маршрут"
   },
   "favorites": {
     "title": "Избранное",

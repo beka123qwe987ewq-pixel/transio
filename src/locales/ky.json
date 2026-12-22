@@ -91,7 +91,8 @@
     "clearHistory": "Тарыхты тазалоо",
     "removeRecent": "Тарыхтан жолду алып сал",
     "originPlaceholder": "Канча",
-    "destinationPlaceholder": "Кайча"
+    "destinationPlaceholder": "Кайча",
+    "resetRoute": "Жолду тазалоо"
   },
   "favorites": {
     "title": "Сеилдигинде",

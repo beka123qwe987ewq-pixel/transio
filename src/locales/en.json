@@ -91,7 +91,8 @@
     "clearHistory": "Clear history",
     "removeRecent": "Remove route from history",
     "originPlaceholder": "From",
-    "destinationPlaceholder": "To"
+    "destinationPlaceholder": "To",
+    "resetRoute": "Reset route"
   },
   "favorites": {
     "title": "Favorites",
