@@ -10,3 +10,12 @@ export type {
   TransitStop,
   TransitTrip,
 } from './transit';
+export type {
+  LivePosition,
+  Vehicle,
+  DriverAssignment,
+  RouteRow,
+  RouteStop,
+  RouteShape,
+  LiveVehicle,
+} from './supabase';
