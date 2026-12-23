@@ -151,15 +151,17 @@ export function useNavigation(route: Route | null): NavigationState {
             minIdx = i;
           }
         }
-        setProgressIndex(minIdx);
-        setOffRoute(minDist > OFF_ROUTE_THRESHOLD);
-
-        // remaining distance
-        let rem = 0;
-        for (let i = minIdx; i < rpts.length - 1; i++) {
-          rem += hav(rpts[i], rpts[i + 1]);
+        const isOff = minDist > OFF_ROUTE_THRESHOLD;
+        setOffRoute(isOff);
+        // only advance progress when on route
+        if (!isOff) {
+          setProgressIndex(minIdx);
+          let rem = 0;
+          for (let i = minIdx; i < rpts.length - 1; i++) {
+            rem += hav(rpts[i], rpts[i + 1]);
+          }
+          setRemainingMeters(Math.round(rem));
         }
-        setRemainingMeters(Math.round(rem));
       }
     },
     [route]

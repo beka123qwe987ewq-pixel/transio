@@ -259,6 +259,7 @@ export function MapView({
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<ReturnType<typeof maplibreGL> | null>(null);
   const overlayRef = useRef<L.LayerGroup | null>(null);
+  const routeLayersRef = useRef<L.Layer[]>([]);
   const vehicleMarkersRef = useRef<Map<string, L.Marker>>(new Map());
   const routeShapeLayersRef = useRef<L.Polyline[]>([]);
   const initialDarkRef = useRef(dark);
@@ -385,7 +386,12 @@ export function MapView({
     const overlay = overlayRef.current;
     if (!map || !overlay) return;
 
-    overlay.clearLayers();
+    // Remove only previous route-related layers (not vehicle/user/car markers)
+    for (const l of routeLayersRef.current) {
+      try { overlay.removeLayer(l); } catch { /* ignore */ }
+    }
+    routeLayersRef.current = [];
+    const track = (l: L.Layer) => { routeLayersRef.current.push(l); return l; };
 
     const routeColor = '#36bffa';
 
@@ -396,70 +402,67 @@ export function MapView({
 
       const ti = Math.max(0, Math.min(latlngs.length - 1, traveledIndex ?? 0));
 
-      // traveled (gray)
       if (ti > 0) {
-        L.polyline(latlngs.slice(0, ti + 1), {
+        track(L.polyline(latlngs.slice(0, ti + 1), {
           color: '#9ca3af',
           weight: 6,
           opacity: 0.7,
           lineCap: 'round',
           lineJoin: 'round',
-        }).addTo(overlay);
+        }).addTo(overlay));
       }
-      // remaining (blue with dark outline)
       const remaining = latlngs.slice(ti);
       if (remaining.length > 1) {
-        L.polyline(remaining, {
+        track(L.polyline(remaining, {
           color: '#0f172a',
           weight: 10,
           opacity: 0.55,
           lineCap: 'round',
           lineJoin: 'round',
-        }).addTo(overlay);
-        L.polyline(remaining, {
+        }).addTo(overlay));
+        track(L.polyline(remaining, {
           color: routeColor,
           weight: 6,
           opacity: 0.95,
           lineCap: 'round',
           lineJoin: 'round',
-        }).addTo(overlay);
+        }).addTo(overlay));
       }
 
-      L.marker(
+      track(L.marker(
         [route.origin.coordinates.latitude, route.origin.coordinates.longitude],
         { icon: originIcon, interactive: false }
-      )
-        .addTo(overlay)
-        .bindPopup(route.origin.name);
+      ).addTo(overlay).bindPopup(route.origin.name));
 
-      L.marker(
+      track(L.marker(
         [route.destination.coordinates.latitude, route.destination.coordinates.longitude],
         { icon: destinationIcon, interactive: false }
-      )
-        .addTo(overlay)
-        .bindPopup(route.destination.name);
+      ).addTo(overlay).bindPopup(route.destination.name));
     }
 
     if (userLocation && !navigationMode) {
-      L.circle([userLocation.latitude, userLocation.longitude], {
+      const circle = L.circle([userLocation.latitude, userLocation.longitude], {
         radius: userLocation.accuracy ?? 50,
         color: routeColor,
         weight: 1,
         fillColor: routeColor,
         fillOpacity: 0.14,
       }).addTo(overlay);
+      track(circle);
 
-      L.marker([userLocation.latitude, userLocation.longitude], {
+      const m = L.marker([userLocation.latitude, userLocation.longitude], {
         icon: userIcon,
         interactive: false,
       }).addTo(overlay);
+      track(m);
     }
 
     if (focusPlace) {
-      L.marker(
+      const m = L.marker(
         [focusPlace.coordinates.latitude, focusPlace.coordinates.longitude],
         { icon: placeIcon }
       ).addTo(overlay);
+      track(m);
     }
   }, [route, userLocation, focusPlace, dark, traveledIndex, navigationMode]);
 
