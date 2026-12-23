@@ -202,11 +202,20 @@ export function useRoutePlanner({
   }, []);
 
   const swap = useCallback(() => {
-    setOriginState(destination);
-    setDestinationState(origin);
+    const nextOrigin = destination;
+    const nextDestination = origin;
+    setOriginState(nextOrigin);
+    setDestinationState(nextDestination);
     setRoute(null);
     setError(null);
-  }, [destination, origin]);
+    if (
+      nextOrigin.place &&
+      nextDestination.place &&
+      nextOrigin.place.id !== nextDestination.place.id
+    ) {
+      void buildFor(nextOrigin, nextDestination, mode);
+    }
+  }, [buildFor, destination, mode, origin]);
 
   const clearRoute = useCallback(() => {
     setRoute(null);

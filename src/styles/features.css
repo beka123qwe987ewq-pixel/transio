@@ -3166,3 +3166,143 @@
   cursor: not-allowed;
 }
 
+.map-route-card {
+  position: absolute;
+  top: calc(12px + var(--safe-area-inset-top));
+  left: 14px;
+  right: 14px;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-surface-elevated) 92%, transparent);
+  box-shadow: var(--shadow-md);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+.map-route-card-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.map-route-card-row:hover {
+  background: var(--color-primary-soft);
+}
+
+.map-route-card-label {
+  flex: none;
+  min-width: 62px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.map-route-card-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.map-route-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.map-route-card-swap,
+.map-route-card-close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.map-route-card-swap:hover,
+.map-route-card-close:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.map-route-card-swap:active,
+.map-route-card-close:active {
+  transform: scale(0.94);
+}
+
+.map-route-card-swap svg,
+.map-route-card-close svg {
+  width: 17px;
+  height: 17px;
+}
+
+.map-route-info {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-height) + var(--safe-area-inset-bottom) + 12px);
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--shadow-lg);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.map-route-info-item {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .map-route-card {
+    left: 12px;
+    right: 12px;
+    padding: 8px 10px;
+  }
+  .map-route-card-label {
+    min-width: 52px;
+    font-size: 10px;
+  }
+  .map-route-card-value {
+    font-size: 12px;
+  }
+  .map-route-info {
+    left: 10px;
+    right: 10px;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+  .map-route-info-item {
+    font-size: 12px;
+  }
+}

@@ -340,7 +340,7 @@ export function MapView({
 
     overlay.clearLayers();
 
-    const routeColor = dark ? '#e2e8f0' : '#36bffa';
+    const routeColor = '#36bffa';
 
     if (route && route.coordinates.length > 1) {
       const latlngs = route.coordinates.map(
@@ -349,8 +349,10 @@ export function MapView({
 
       L.polyline(latlngs, {
         color: '#0f172a',
-        weight: 12,
-        opacity: 0.28,
+        weight: 10,
+        opacity: 0.55,
+        lineCap: 'round',
+        lineJoin: 'round',
       }).addTo(overlay);
       L.polyline(latlngs, {
         color: routeColor,
@@ -394,10 +396,7 @@ export function MapView({
       L.marker(
         [focusPlace.coordinates.latitude, focusPlace.coordinates.longitude],
         { icon: placeIcon }
-      )
-        .addTo(overlay)
-        .bindPopup(focusPlace.name)
-        .openPopup();
+      ).addTo(overlay);
     }
   }, [route, userLocation, focusPlace, dark]);
 
@@ -475,7 +474,7 @@ export function MapView({
       const latlngs = route.coordinates.map(
         ([longitude, latitude]) => [latitude, longitude] as [number, number]
       );
-      map.fitBounds(L.latLngBounds(latlngs), { padding: [48, 48], maxZoom: 15 });
+      map.fitBounds(L.latLngBounds(latlngs), { padding: [110, 60], paddingTopLeft: [60, 110], paddingBottomRight: [60, 200], maxZoom: 15 });
     } else if (userLocation) {
       map.flyTo(
         [userLocation.latitude, userLocation.longitude],

@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { storageService } from '@/services';
-import type { Place, Route, Screen } from '@/types';
+import type { Place, Route, RouteMode, Screen } from '@/types';
 
 interface AppContextValue {
   screen: Screen;
@@ -20,6 +20,16 @@ interface AppContextValue {
   addRecentRoute: (route: Route) => void;
   removeRecentRoute: (id: string) => void;
   clearRecentRoutes: () => void;
+  // Persistent map route state (survives tab switches)
+  mapRoute: Route | null;
+  setMapRoute: (route: Route | null) => void;
+  mapRouteOrigin: Place | null;
+  setMapRouteOrigin: (place: Place | null) => void;
+  mapRouteDestination: Place | null;
+  setMapRouteDestination: (place: Place | null) => void;
+  mapRouteMode: RouteMode;
+  setMapRouteMode: (mode: RouteMode) => void;
+  clearMapRoute: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -31,6 +41,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [recentRoutes, setRecentRoutes] = useState<Route[]>(() =>
     storageService.getRecentRoutes()
   );
+  const [mapRoute, setMapRoute] = useState<Route | null>(null);
+  const [mapRouteOrigin, setMapRouteOrigin] = useState<Place | null>(null);
+  const [mapRouteDestination, setMapRouteDestination] = useState<Place | null>(null);
+  const [mapRouteMode, setMapRouteMode] = useState<RouteMode>('car');
 
   const addRecentRoute = useCallback((route: Route) => {
     storageService.saveRecentRoute(route);
@@ -47,6 +61,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRecentRoutes([]);
   }, []);
 
+  const clearMapRoute = useCallback(() => {
+    setMapRoute(null);
+    setMapRouteOrigin(null);
+    setMapRouteDestination(null);
+    setMapRouteMode('car');
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       screen,
@@ -59,6 +80,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addRecentRoute,
       removeRecentRoute,
       clearRecentRoutes,
+      mapRoute,
+      setMapRoute,
+      mapRouteOrigin,
+      setMapRouteOrigin,
+      mapRouteDestination,
+      setMapRouteDestination,
+      mapRouteMode,
+      setMapRouteMode,
+      clearMapRoute,
     }),
     [
       screen,
@@ -68,6 +98,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addRecentRoute,
       removeRecentRoute,
       clearRecentRoutes,
+      mapRoute,
+      mapRouteOrigin,
+      mapRouteDestination,
+      mapRouteMode,
+      clearMapRoute,
     ]
   );
 

@@ -123,7 +123,7 @@ function parseGpx(xml: string): {
   return {
     coordinates: simplified,
     distanceMeters: Math.round(routeDistance),
-    durationSeconds: Math.max(1, Math.round(durationSeconds)),
+    durationSeconds: Math.round(durationSeconds),
   };
 }
 
@@ -211,10 +211,7 @@ export const routingService = {
           mode,
           coordinates: result.coordinates,
           distanceMeters: result.distanceMeters,
-          durationSeconds:
-            result.durationSeconds > 0
-              ? result.durationSeconds
-              : Math.round(result.distanceMeters / (mode === 'car' ? 14.8 : 1.2)),
+          durationSeconds: result.durationSeconds,
           provider: 'BRouter',
           createdAt: Date.now(),
         };
