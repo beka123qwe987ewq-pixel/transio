@@ -21,7 +21,12 @@ interface MapViewProps {
   routeShapes: RouteShape[];
   dark: boolean;
   onError?: (message: string) => void;
-  zoomApiRef?: React.Ref<{ zoomIn: () => void; zoomOut: () => void }>;
+  zoomApiRef?: React.Ref<{ zoomIn: () => void; zoomOut: () => void; centerOn: (lat: number, lng: number) => void }>;
+  navigationMode?: boolean;
+  carPosition?: Coordinates | null;
+  carHeading?: number;
+  traveledIndex?: number;
+  onUserPan?: () => void;
 }
 
 const STYLE_URLS = {
@@ -167,9 +172,42 @@ const ATTRIBUTION =
 
 const userIcon = L.divIcon({
   className: 'map-user-marker',
-  html: '<span class="map-user-dot"></span>',
-  iconSize: [22, 22],
-  iconAnchor: [11, 11],
+  html: `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="userShadow" x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.3"/>
+      </filter>
+    </defs>
+    <g filter="url(#userShadow)">
+      <circle cx="12" cy="12" r="5" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+      <path d="M12 2 L16 9 L12 7 L8 9 Z" fill="#1d4ed8" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>
+    </g>
+  </svg>`,
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+});
+
+const carIcon = L.divIcon({
+  className: 'map-car-marker',
+  html: `<svg width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="carShadow" x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+    <g filter="url(#carShadow)">
+      <ellipse cx="18" cy="20" rx="9" ry="13" fill="#1e40af" stroke="#fff" stroke-width="1.5"/>
+      <rect x="11" y="10" width="14" height="16" rx="4" fill="#3b82f6" stroke="#fff" stroke-width="1.5"/>
+      <rect x="13" y="12" width="10" height="5" rx="1.5" fill="#bfdbfe"/>
+      <rect x="13" y="20" width="10" height="3" rx="1" fill="#1e3a8a"/>
+      <circle cx="13" cy="27" r="2" fill="#111"/>
+      <circle cx="23" cy="27" r="2" fill="#111"/>
+      <circle cx="13" cy="9" r="2" fill="#111"/>
+      <circle cx="23" cy="9" r="2" fill="#111"/>
+    </g>
+  </svg>`,
+  iconSize: [36, 36],
+  iconAnchor: [18, 18],
 });
 
 const placeIcon = L.divIcon({
@@ -211,6 +249,11 @@ export function MapView({
   dark,
   onError,
   zoomApiRef,
+  navigationMode,
+  carPosition,
+  carHeading,
+  traveledIndex,
+  onUserPan,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -306,6 +349,10 @@ export function MapView({
     };
     maplibreMap.on('error', handleMapError);
 
+    if (onUserPan) {
+      map.on('dragstart', onUserPan);
+    }
+
     return () => {
       maplibreMap.off('error', handleMapError);
       window.clearTimeout(errorTimer);
@@ -347,20 +394,36 @@ export function MapView({
         ([longitude, latitude]) => [latitude, longitude] as [number, number]
       );
 
-      L.polyline(latlngs, {
-        color: '#0f172a',
-        weight: 10,
-        opacity: 0.55,
-        lineCap: 'round',
-        lineJoin: 'round',
-      }).addTo(overlay);
-      L.polyline(latlngs, {
-        color: routeColor,
-        weight: 6,
-        opacity: 0.95,
-        lineCap: 'round',
-        lineJoin: 'round',
-      }).addTo(overlay);
+      const ti = Math.max(0, Math.min(latlngs.length - 1, traveledIndex ?? 0));
+
+      // traveled (gray)
+      if (ti > 0) {
+        L.polyline(latlngs.slice(0, ti + 1), {
+          color: '#9ca3af',
+          weight: 6,
+          opacity: 0.7,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(overlay);
+      }
+      // remaining (blue with dark outline)
+      const remaining = latlngs.slice(ti);
+      if (remaining.length > 1) {
+        L.polyline(remaining, {
+          color: '#0f172a',
+          weight: 10,
+          opacity: 0.55,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(overlay);
+        L.polyline(remaining, {
+          color: routeColor,
+          weight: 6,
+          opacity: 0.95,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(overlay);
+      }
 
       L.marker(
         [route.origin.coordinates.latitude, route.origin.coordinates.longitude],
@@ -377,7 +440,7 @@ export function MapView({
         .bindPopup(route.destination.name);
     }
 
-    if (userLocation) {
+    if (userLocation && !navigationMode) {
       L.circle([userLocation.latitude, userLocation.longitude], {
         radius: userLocation.accuracy ?? 50,
         color: routeColor,
@@ -398,7 +461,56 @@ export function MapView({
         { icon: placeIcon }
       ).addTo(overlay);
     }
-  }, [route, userLocation, focusPlace, dark]);
+  }, [route, userLocation, focusPlace, dark, traveledIndex, navigationMode]);
+
+  // Car marker during navigation
+  const carMarkerRef = useRef<L.Marker | null>(null);
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+
+    if (!navigationMode) {
+      if (carMarkerRef.current) {
+        overlay.removeLayer(carMarkerRef.current);
+        carMarkerRef.current = null;
+      }
+      return;
+    }
+
+    if (!carMarkerRef.current) {
+      const marker = L.marker([0, 0], {
+        icon: carIcon,
+        interactive: false,
+        zIndexOffset: 1000,
+      }).addTo(overlay);
+      carMarkerRef.current = marker;
+    }
+
+    return () => {
+      // keep marker; cleanup on unmount handled below
+    };
+  }, [navigationMode]);
+
+  useEffect(() => {
+    const marker = carMarkerRef.current;
+    if (!marker || !navigationMode || !carPosition) return;
+    marker.setLatLng([carPosition.latitude, carPosition.longitude]);
+    const el = marker.getElement();
+    if (el) {
+      const inner = el.querySelector('.map-car-icon') as HTMLElement | null;
+      if (inner) inner.style.transform = `rotate(${carHeading ?? 0}deg)`;
+    }
+  }, [navigationMode, carPosition, carHeading]);
+
+  useEffect(() => {
+    return () => {
+      const overlay = overlayRef.current;
+      if (carMarkerRef.current && overlay) {
+        overlay.removeLayer(carMarkerRef.current);
+        carMarkerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -492,6 +604,10 @@ export function MapView({
     () => ({
       zoomIn: () => mapRef.current?.zoomIn(),
       zoomOut: () => mapRef.current?.zoomOut(),
+      centerOn: (lat: number, lng: number) => {
+        const m = mapRef.current;
+        if (m) m.setView([lat, lng], Math.max(m.getZoom(), 16), { animate: true, duration: 0.6 });
+      },
     }),
     []
   );

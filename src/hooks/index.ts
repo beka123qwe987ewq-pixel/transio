@@ -1,3 +1,4 @@
+export * from './useNavigation';
 export * from './useFavorites';
 export * from './useGeocoding';
 export * from './useGeolocation';

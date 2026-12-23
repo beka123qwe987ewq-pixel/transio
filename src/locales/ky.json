@@ -152,5 +152,14 @@
     "modeRail": "Кыштак жол",
     "unconfigured": "Supabase tornoylgo. VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY koshong.",
     "loadError": "Avtobusdarny jailyoogunda xataga."
+  },
+  "navigation": {
+    "start": "Жолго",
+    "finish": "Аяктоо",
+    "center": "Борборлоо",
+    "offRoute": "Сиз маршруттан чыгып кеттиңиз",
+    "startNotFromLocation": "Маршрут сиздин жайыңыздан башталбайт",
+    "startFromMyLocation": "Менин жайымдан баштоо",
+    "building": "Маршрут түзүлүүдө"
   }
 }

@@ -7,7 +7,8 @@ import {
   type ReactNode,
 } from 'react';
 import { storageService } from '@/services';
-import type { Place, Route, RouteMode, Screen } from '@/types';
+import type { Coordinates, Place, Route, RouteMode, Screen } from '@/types';
+import { useNavigation } from '@/hooks';
 
 interface AppContextValue {
   screen: Screen;
@@ -20,7 +21,6 @@ interface AppContextValue {
   addRecentRoute: (route: Route) => void;
   removeRecentRoute: (id: string) => void;
   clearRecentRoutes: () => void;
-  // Persistent map route state (survives tab switches)
   mapRoute: Route | null;
   setMapRoute: (route: Route | null) => void;
   mapRouteOrigin: Place | null;
@@ -30,6 +30,19 @@ interface AppContextValue {
   mapRouteMode: RouteMode;
   setMapRouteMode: (mode: RouteMode) => void;
   clearMapRoute: () => void;
+  // Navigation
+  navIsNavigating: boolean;
+  navPosition: Coordinates | null;
+  navHeading: number;
+  navAccuracy: number | null;
+  navError: string | null;
+  navOffRoute: boolean;
+  navProgressIndex: number;
+  navRemainingMeters: number;
+  navFollowCamera: boolean;
+  setNavFollowCamera: (v: boolean) => void;
+  startNavigation: () => Promise<void>;
+  stopNavigation: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -45,6 +58,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mapRouteOrigin, setMapRouteOrigin] = useState<Place | null>(null);
   const [mapRouteDestination, setMapRouteDestination] = useState<Place | null>(null);
   const [mapRouteMode, setMapRouteMode] = useState<RouteMode>('car');
+
+  const nav = useNavigation(mapRoute);
 
   const addRecentRoute = useCallback((route: Route) => {
     storageService.saveRecentRoute(route);
@@ -62,11 +77,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearMapRoute = useCallback(() => {
+    nav.stop();
     setMapRoute(null);
     setMapRouteOrigin(null);
     setMapRouteDestination(null);
     setMapRouteMode('car');
-  }, []);
+  }, [nav]);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -89,6 +105,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       mapRouteMode,
       setMapRouteMode,
       clearMapRoute,
+      navIsNavigating: nav.isNavigating,
+      navPosition: nav.position,
+      navHeading: nav.heading,
+      navAccuracy: nav.accuracy,
+      navError: nav.error,
+      navOffRoute: nav.offRoute,
+      navProgressIndex: nav.progressIndex,
+      navRemainingMeters: nav.remainingMeters,
+      navFollowCamera: nav.followCamera,
+      setNavFollowCamera: nav.setFollowCamera,
+      startNavigation: nav.start,
+      stopNavigation: nav.stop,
     }),
     [
       screen,
@@ -103,6 +131,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       mapRouteDestination,
       mapRouteMode,
       clearMapRoute,
+      nav,
     ]
   );
 

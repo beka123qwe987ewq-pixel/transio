@@ -17,7 +17,7 @@ import { useApp } from '@/context/AppContext';
 import { useLivePositions, useOnlineStatus, useRoutePlanner, useTheme } from '@/hooks';
 import { useTranslation } from '@/locales';
 import { geocodingService, geolocationService, GeolocationError } from '@/services';
-import { formatDistance, formatDuration } from '@/utils/format';
+import { formatDistance, formatDuration, calculateDistanceMeters } from '@/utils/format';
 import type { Coordinates, Place } from '@/types';
 
 export function MapPage() {
@@ -38,6 +38,18 @@ export function MapPage() {
     mapRouteMode,
     setMapRouteMode,
     clearMapRoute,
+    navIsNavigating,
+    navPosition,
+    navHeading,
+    navAccuracy,
+    navError,
+    navOffRoute,
+    navProgressIndex,
+    navRemainingMeters,
+    navFollowCamera,
+    setNavFollowCamera,
+    startNavigation,
+    stopNavigation,
   } = useApp();
   const online = useOnlineStatus();
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
@@ -46,9 +58,10 @@ export function MapPage() {
   const [focusPlace, setFocusPlace] = useState<Place | null>(pendingFocusPlace);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchSide, setSearchSide] = useState<'origin' | 'destination' | null>(null);
+  const [showStartPrompt, setShowStartPrompt] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapRetry, setMapRetry] = useState(0);
-  const zoomApiRef = useRef<{ zoomIn: () => void; zoomOut: () => void } | null>(null);
+  const zoomApiRef = useRef<{ zoomIn: () => void; zoomOut: () => void; centerOn: (lat: number, lng: number) => void } | null>(null);
 
   const { vehicles, routeShapes, loading, error: supabaseError, configured, reload } =
     useLivePositions();
@@ -207,17 +220,26 @@ export function MapPage() {
 
   // Android Back + Escape handling
   useEffect(() => {
-    const hasRoute = Boolean(planner.route);
-    if (!hasRoute || searchOpen) return;
+    if (searchOpen) return;
 
     const handler = (e: Event) => {
       e.preventDefault?.();
-      resetRoute();
+      if (navIsNavigating) {
+        stopNavigation();
+        return;
+      }
+      if (planner.route) {
+        resetRoute();
+      }
     };
     const keyHandler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        resetRoute();
+        if (navIsNavigating) {
+          stopNavigation();
+          return;
+        }
+        if (planner.route) resetRoute();
       }
     };
 
@@ -227,7 +249,73 @@ export function MapPage() {
       document.removeEventListener('backbutton', handler);
       window.removeEventListener('keydown', keyHandler);
     };
-  }, [planner.route, searchOpen, resetRoute]);
+  }, [planner.route, searchOpen, navIsNavigating, resetRoute, stopNavigation]);
+
+  const handleStartNavigation = async () => {
+    if (!route || !route.coordinates || route.coordinates.length < 2) return;
+    const loc = navPosition ?? userLocation;
+    if (loc) {
+      const d = calculateDistanceMeters(
+        loc.latitude,
+        loc.longitude,
+        route.origin.coordinates.latitude,
+        route.origin.coordinates.longitude
+      );
+      if (d > 200) {
+        setShowStartPrompt(true);
+        return;
+      }
+    }
+    await startNavigation();
+  };
+
+  const startFromMyLocation = async () => {
+    setShowStartPrompt(false);
+    let loc = navPosition ?? userLocation;
+    if (!loc) {
+      try {
+        const permission = await geolocationService.requestPermission();
+        if (!permission.granted) throw new GeolocationError('permission-denied');
+        const position = await geolocationService.getCurrentPosition();
+        setUserLocation(position);
+        loc = position;
+      } catch (e) {
+        setGeoError(e instanceof GeolocationError ? e.code : 'unknown');
+        return;
+      }
+    }
+    const current: Place = {
+      id: 'current-location',
+      name: t('routes.currentLocation'),
+      coordinates: loc,
+      type: 'poi',
+      createdAt: Date.now(),
+    };
+    planner.setOriginPlace(current, true);
+    setTimeout(() => {
+      void startNavigation();
+    }, 1500);
+  };
+
+  useEffect(() => {
+    if (!navIsNavigating || !navFollowCamera || !navPosition || !zoomApiRef.current) return;
+    zoomApiRef.current.centerOn(navPosition.latitude, navPosition.longitude);
+  }, [navIsNavigating, navFollowCamera, navPosition]);
+
+  const handleUserPan = useCallback(() => {
+    if (navIsNavigating) setNavFollowCamera(false);
+  }, [navIsNavigating, setNavFollowCamera]);
+
+  const handleFinishNavigation = () => {
+    stopNavigation();
+  };
+
+  const handleCenterOnCar = () => {
+    setNavFollowCamera(true);
+    if (navPosition && zoomApiRef.current) {
+      zoomApiRef.current.centerOn(navPosition.latitude, navPosition.longitude);
+    }
+  };
 
   const openSearchFor = (side: 'origin' | 'destination') => {
     setSearchSide(side);
@@ -253,9 +341,18 @@ export function MapPage() {
           <div className="map-route-card-actions">
             <button
               type="button"
+              className="map-route-card-start"
+              onClick={handleStartNavigation}
+              disabled={navIsNavigating}
+            >
+              {navIsNavigating ? <Loader2 className="spin" aria-hidden="true" /> : null}
+              {t('navigation.start')}
+            </button>
+            <button
+              type="button"
               className="map-route-card-swap"
               onClick={handleSwap}
-              disabled={planner.building}
+              disabled={planner.building || navIsNavigating}
               aria-label={t('routes.swap')}
               title={t('routes.swap')}
             >
@@ -265,6 +362,7 @@ export function MapPage() {
               type="button"
               className="map-route-card-close"
               onClick={resetRoute}
+              disabled={navIsNavigating}
               aria-label={t('routes.clearRoute')}
               title={t('routes.clearRoute')}
             >
@@ -355,6 +453,11 @@ export function MapPage() {
           dark={theme === 'dark'}
           onError={handleMapError}
           zoomApiRef={zoomApiRef}
+          onUserPan={handleUserPan}
+          navigationMode={navIsNavigating}
+          carPosition={navPosition}
+          carHeading={navHeading}
+          traveledIndex={navProgressIndex}
         />
 
         <div className="map-controls">
@@ -401,6 +504,53 @@ export function MapPage() {
               </span>
             )}
             {planner.building && <Loader2 className="spin" aria-hidden="true" />}
+          </div>
+        )}
+
+        {navIsNavigating && (
+          <div className="map-nav-panel">
+            <div className="map-nav-panel-top">
+              <span className="map-nav-panel-dest">{route?.destination.name ?? t('routes.destination')}</span>
+              <button type="button" className="map-nav-panel-finish" onClick={handleFinishNavigation}>
+                {t('navigation.finish')}
+              </button>
+            </div>
+            <div className="map-nav-panel-info">
+              {navRemainingMeters > 0 && (
+                <span>{t('routes.distance')}: {formatDistance(navRemainingMeters, locale)}</span>
+              )}
+              {route && route.durationSeconds > 0 && (
+                <span>{t('routes.travelTime')}: {formatDuration(route.durationSeconds, locale)}</span>
+              )}
+              {navAccuracy != null && (
+                <span>±{Math.round(navAccuracy)} м</span>
+              )}
+            </div>
+            {navError && (
+              <div className="map-nav-panel-msg">{t(`errors.${navError}`)}</div>
+            )}
+            {navOffRoute && (
+              <div className="map-nav-panel-msg map-nav-panel-warn">{t('navigation.offRoute')}</div>
+            )}
+            <div className="map-nav-panel-actions">
+              {!navFollowCamera && (
+                <button type="button" className="map-nav-panel-center" onClick={handleCenterOnCar}>
+                  {t('navigation.center')}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {showStartPrompt && (
+          <div className="map-start-prompt">
+            <span>{t('navigation.startNotFromLocation')}</span>
+            <button type="button" onClick={startFromMyLocation}>
+              {t('navigation.startFromMyLocation')}
+            </button>
+            <button type="button" onClick={() => setShowStartPrompt(false)}>
+              {t('common.cancel')}
+            </button>
           </div>
         )}
 

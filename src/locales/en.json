@@ -152,5 +152,14 @@
     "modeRail": "Rail",
     "unconfigured": "Supabase not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.",
     "loadError": "Error loading buses."
+  },
+  "navigation": {
+    "start": "Start",
+    "finish": "Finish",
+    "center": "Center",
+    "offRoute": "You are off route",
+    "startNotFromLocation": "Route does not start from your location",
+    "startFromMyLocation": "Start from my location",
+    "building": "Building route"
   }
 }

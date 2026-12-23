@@ -152,5 +152,14 @@
     "modeRail": "Железная дорога",
     "unconfigured": "Supabase не настроен. Добавьте VITE_SUPABASE_URL и VITE_SUPABASE_PUBLISHABLE_KEY.",
     "loadError": "Ошибка загрузки autobusов."
+  },
+  "navigation": {
+    "start": "В путь",
+    "finish": "Завершить",
+    "center": "Центрировать",
+    "offRoute": "Вы отклонились от маршрута",
+    "startNotFromLocation": "Маршрут начинается не от вашего местоположения",
+    "startFromMyLocation": "Начать от моего местоположения",
+    "building": "Маршрут строится"
   }
 }
